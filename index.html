@@ -1,0 +1,3063 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grupo Águas Claras — Gestão &amp; Base de Dados (NA)</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --navy-950: #0a1628;
+      --navy-900: #0f2342;
+      --navy-800: #173463;
+      --navy-700: #1e4687;
+      --primary: #0369a1;
+      --primary-hover: #075985;
+      --primary-soft: #f0f9ff;
+      --indigo: #4f46e5;
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #dce4ef;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #5b6b82;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 2px 6px rgba(15, 35, 66, 0.05);
+      --shadow-md: 0 10px 25px -5px rgba(15, 35, 66, 0.08), 0 4px 10px -4px rgba(15, 35, 66, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .hidden { display: none !important; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+
+    /* HEADER */
+    .app-header {
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 55%, var(--navy-700) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 20px rgba(10, 22, 40, 0.24);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 14px; }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .brand-title-row { display: flex; align-items: center; gap: 8px; }
+    .brand h1 { margin: 0; font-size: 1.3rem; font-weight: 700; color: #ffffff; letter-spacing: -0.01em; }
+    .brand p { margin: 2px 0 0; font-size: 0.82rem; color: rgba(255, 255, 255, 0.78); }
+
+    .role-switcher { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .role-label { font-size: 0.78rem; color: rgba(255, 255, 255, 0.72); font-weight: 600; }
+
+    .role-status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #7dd3fc;
+    }
+
+    .role-pill {
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .role-pill:hover { background: rgba(255, 255, 255, 0.2); }
+    .role-pill.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+    }
+
+    /* ROLE BANNER */
+    .role-banner { background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 0; }
+    .role-banner-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* MAIN & TABS */
+    main { padding: 22px 0 48px; }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: #e2e8f0;
+      padding: 5px;
+      border-radius: 13px;
+      margin-bottom: 20px;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .nav-tab:hover { color: var(--navy-900); background: rgba(255, 255, 255, 0.55); }
+    .nav-tab.active { background: var(--surface); color: var(--navy-800); box-shadow: var(--shadow-sm); }
+
+    .tab-count {
+      background: #e2e8f0;
+      color: var(--navy-800);
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .nav-tab.active .tab-count { background: #dbeafe; color: var(--primary); }
+
+    /* CARDS & PANELS */
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 18px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-title { margin: 0; font-size: 1.08rem; color: var(--navy-900); }
+    .panel-subtitle { margin: 3px 0 0; font-size: 0.83rem; color: var(--text-muted); }
+
+    .section-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .section-kicker {
+      margin: 0;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--navy-800);
+    }
+
+    /* KPI GRID */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-card.green { border-top-color: var(--success); }
+    .kpi-card.red { border-top-color: var(--danger); }
+    .kpi-card.navy { border-top-color: var(--navy-800); }
+
+    .kpi-top {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .kpi-value { margin: 8px 0 4px; font-size: 1.48rem; font-weight: 800; color: var(--text-main); }
+    .kpi-sub { margin: 0; font-size: 0.78rem; color: var(--text-muted); }
+
+    /* BUTTONS */
+    .btn {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7 0%, var(--navy-700) 100%);
+      border-color: transparent;
+      color: #ffffff;
+    }
+    .btn-primary:hover { filter: brightness(1.07); }
+    .btn-success { background: var(--success); border-color: var(--success); color: #ffffff; }
+    .btn-secondary { background: var(--surface-alt); border-color: var(--border-strong); color: var(--navy-900); }
+    .btn-danger { background: var(--danger-soft); border-color: #fecaca; color: var(--danger); }
+
+    .mode-pills {
+      display: inline-flex;
+      gap: 4px;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 9px;
+    }
+    .mode-pill {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .mode-pill.active {
+      background: #ffffff;
+      color: var(--navy-800);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* FORMS & FILTERS */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.span-2 { grid-column: span 2; }
+    .form-group.span-full { grid-column: 1 / -1; }
+    @media (max-width: 640px) { .form-group.span-2 { grid-column: span 1; } }
+
+    label { font-size: 0.79rem; font-weight: 700; color: var(--navy-900); }
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 0.88rem;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+    }
+    textarea { min-height: 86px; resize: vertical; }
+    .field-hint { font-size: 0.73rem; color: var(--text-muted); }
+
+    .sub-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .sub-box-title {
+      margin: 0 0 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--navy-800);
+    }
+
+    .check-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #bae6fd;
+      background: #f0f9ff;
+      cursor: pointer;
+    }
+    .check-card input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .check-card-text strong { display: block; font-size: 0.82rem; color: #0c4a6e; }
+    .check-card-text span { display: block; font-size: 0.74rem; color: #0369a1; line-height: 1.4; }
+
+    .filters-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    /* TABLES */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--navy-800);
+      background: #f1f5fb;
+      font-weight: 700;
+    }
+    tbody tr:hover { background: #f8fafd; }
+
+    /* BADGES */
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .badge-in { background: var(--success-soft); color: var(--success); }
+    .badge-out { background: var(--danger-soft); color: var(--danger); }
+    .badge-transfer { background: #e0f2fe; color: #0369a1; }
+    .badge-pix { background: #eef2ff; color: var(--indigo); }
+    .badge-conv { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .badge-neutral { background: #e2e8f0; color: #334155; }
+
+    /* BARS IN REPORT */
+    .two-col-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .bar-row { margin-bottom: 10px; }
+    .bar-row-top { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 4px; gap: 8px; }
+    .bar-track { height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    /* RSG CARDS */
+    .rsg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .rsg-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .rsg-body { font-size: 0.85rem; color: var(--text-main); white-space: pre-line; }
+
+    /* FOOTER */
+    .app-footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 16px 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 22, 40, 0.62);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      max-width: 520px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 25px 50px -12px rgba(10, 22, 40, 0.35);
+      border: 1px solid var(--border);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    /* TOASTS */
+    .toast-container {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+    }
+    .toast {
+      background: var(--navy-900);
+      color: #ffffff;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(10, 22, 40, 0.25);
+      border-left: 4px solid #38bdf8;
+    }
+    .toast.error { border-left-color: #f87171; background: #7f1d1d; }
+    .toast.success { border-left-color: #34d399; background: #064e3b; }
+
+    
+    /* FICHAS NA */
+    .chip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .chip-field {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .chip-label-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+    .chip-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(15, 23, 42, 0.25);
+    }
+    .chip-summary-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--navy-900);
+    }
+    .chip-pill strong {
+      color: var(--primary);
+    }
+
+    @media print {
+      .no-print, .app-header, .role-banner, .nav-tabs, .app-footer { display: none !important; }
+      body { background: #ffffff; }
+      .panel-card { box-shadow: none; border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       CABEÇALHO E ACESSO POR ENCARGO (CONSULTA PÚBLICA + LOGIN SERVIDOR)
+       ===================================================================== -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9.5"></circle>
+            <polygon points="12,3.5 20.5,12 12,20.5 3.5,12"></polygon>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1>Grupo Águas Claras</h1>
+          </div>
+          <p>Base de Dados Financeira, Atas de Reunião &amp; Relatórios de Serviço</p>
+        </div>
+      </div>
+
+      <div class="role-switcher" role="group" aria-label="Controle de Acesso por Encargo">
+        <span class="role-label">Acesso:</span>
+        <span id="headerActiveRoleChip" class="role-status-chip">Consulta (Público)</span>
+        <button type="button" id="btnOpenLoginModal" class="role-pill active" data-action="open-login-modal">Entrar (Servidor)</button>
+        <button type="button" id="btnOpenChangePassModal" class="role-pill hidden" data-action="open-change-pass-modal">Alterar Senha</button>
+        <button type="button" id="btnLogoutServer" class="role-pill hidden" style="border-color:#f43f5e; color:#fda4af;" data-action="logout-server">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Faixa de Descrição do Perfil Ativo -->
+  <div class="role-banner">
+    <div class="container role-banner-inner">
+      <span id="roleDescriptionText">Modo Consulta Pública: acesso livre para todos os membros acompanharem saldos, movimentações, reuniões, relatórios do RSG e relatório analítico.</span>
+      <span id="roleAccessBadge" class="badge badge-neutral">Somente Leitura</span>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- Navegação Principal -->
+    <nav class="nav-tabs" aria-label="Abas do Sistema">
+      <button type="button" class="nav-tab active" data-action="switch-tab" data-tab="tab-database">
+        Livro-Caixa <span id="badgeCountTx" class="tab-count">0</span>
+      </button>
+      <button type="button" class="nav-tab" data-action="switch-tab" data-tab="tab-meetings">
+        Atas de Reunião <span id="badgeCountMeetings" class="tab-count">0</span>
+      </button>
+      <button type="button" class="nav-tab" data-action="switch-tab" data-tab="tab-report">
+        Relatório do Grupo
+      </button>
+      <button type="button" class="nav-tab" data-action="switch-tab" data-tab="tab-rsg">
+        Relatórios do RSG <span id="badgeCountRsg" class="tab-count">0</span>
+      </button>
+      <button type="button" id="tabBtnMeetingForm" class="nav-tab hidden" data-action="switch-tab" data-tab="tab-new-meeting">
+        + Registrar Reunião
+      </button>
+      <button type="button" id="tabBtnTreasuryForm" class="nav-tab hidden" data-action="switch-tab" data-tab="tab-treasury">
+        + Lançar Tesouraria
+      </button>
+      <button type="button" id="tabBtnRsgForm" class="nav-tab hidden" data-action="switch-tab" data-tab="tab-new-rsg">
+        + Novo Relatório RSG
+      </button>
+    </nav>
+
+    <!-- ===================================================================
+         ABA 1: LIVRO-CAIXA (BASE DE DADOS FINANCEIRA)
+         =================================================================== -->
+    <section id="tab-database" class="tab-panel">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-top"><span>Saldo Total Consolidado</span></div>
+          <p id="kpiTotalBalance" class="kpi-value mono">R$ 0,00</p>
+          <p class="kpi-sub">Dinheiro (Espécie) + Pix / Conta</p>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-top"><span>Caixa Físico (Espécie)</span></div>
+          <p id="kpiCashBalance" class="kpi-value mono" style="color: var(--success);">R$ 0,00</p>
+          <p class="kpi-sub">Recursos em mãos da Tesouraria</p>
+        </div>
+        <div class="kpi-card navy">
+          <div class="kpi-top"><span>Pix / Conta Bancária</span></div>
+          <p id="kpiPixBalance" class="kpi-value mono" style="color: var(--navy-800);">R$ 0,00</p>
+          <p class="kpi-sub">Saldo em conta, Pix direto e espécie convertida</p>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span>Movimentações Filtradas</span></div>
+          <p id="kpiFilteredCount" class="kpi-value mono">0</p>
+          <p id="kpiFilteredNet" class="kpi-sub">Resultado filtrado: R$ 0,00</p>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title">Livro-Caixa — Movimentações Financeiras</h3>
+            <p class="panel-subtitle">Histórico transparente de entradas, saídas, espécie convertida em Pix na reunião e transferências internas.</p>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" data-action="reset-filters">Limpar Filtros</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-action="export-csv">Exportar CSV</button>
+          </div>
+        </div>
+
+        <div class="filters-box">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="filterSearch">Buscar Descrição</label>
+              <input id="filterSearch" type="text" placeholder="Ex.: 7ª Tradição, café, aluguel..." />
+            </div>
+
+            <div class="form-group">
+              <label for="filterMonth">Mês / Ano</label>
+              <select id="filterMonth">
+                <option value="all">Todos os meses</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="filterType">Tipo de Movimentação</label>
+              <select id="filterType">
+                <option value="all">Todos os tipos</option>
+                <option value="Entrada">Entrada</option>
+                <option value="Saída">Saída</option>
+                <option value="Transferência">Transferência Interna</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="filterMethod">Meio / Conta</label>
+              <select id="filterMethod">
+                <option value="all">Todos (Dinheiro e Pix)</option>
+                <option value="Dinheiro (Espécie)">Dinheiro (Espécie)</option>
+                <option value="Pix / Conta">Pix / Conta</option>
+                <option value="origem_especie">Espécie → Pix (Convertido na Reunião)</option>
+              </select>
+            </div>
+
+            <div class="form-group span-2">
+              <label for="filterCategory">Categoria (NA)</label>
+              <select id="filterCategory">
+                <option value="all">Todas as categorias</option>
+                <optgroup label="Entradas">
+                  <option value="7ª Tradição">7ª Tradição</option>
+                  <option value="Venda de Literatura / Materiais">Venda de Literatura / Materiais</option>
+                  <option value="Rendimentos da Conta / Reserva">Rendimentos da Conta / Reserva</option>
+                </optgroup>
+                <optgroup label="Saídas">
+                  <option value="Compra de Literatura / Materiais">Compra de Literatura / Materiais</option>
+                  <option value="Mantimentos">Mantimentos</option>
+                  <option value="Aluguel / Contribuição de Espaço">Aluguel / Contribuição de Espaço</option>
+                  <option value="Repasses de 7ª Tradição">Repasses de 7ª Tradição</option>
+                  <option value="Despesas Operacionais / Outros">Despesas Operacionais / Outros</option>
+                </optgroup>
+                <optgroup label="Movimentação Interna">
+                  <option value="Transferência entre Caixa e Conta">Transferência entre Caixa e Conta</option>
+                </optgroup>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Tipo</th>
+                <th>Categoria</th>
+                <th>Meio / Conta</th>
+                <th>Descrição</th>
+                <th>Valor</th>
+                <th id="thActionsCol" class="hidden">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="txTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         ABA 2: ATAS DE REUNIÃO
+         =================================================================== -->
+    <section id="tab-meetings" class="tab-panel hidden">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title">Histórico de Atas de Reunião</h3>
+            <p class="panel-subtitle">Registro de frequência (membros efetivos, visitantes e ingressos), 7ª Tradição (incluindo espécie convertida em Pix pelo Secretário) e venda de materiais.</p>
+          </div>
+          <button type="button" id="btnQuickNewMeeting" class="btn btn-primary hidden" data-action="switch-tab" data-tab="tab-new-meeting">
+            + Registrar Reunião
+          </button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ata</th>
+                <th>Data</th>
+                <th>Tipo / Caráter</th>
+                <th>Presenças</th>
+                <th>Fichas</th>
+                <th>7ª Tradição</th>
+                <th>Materiais</th>
+                <th>Observações</th>
+                <th id="thMeetingActionsCol" class="hidden">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="meetingsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         ABA 3: RELATÓRIO CONSOLIDADO DO GRUPO
+         =================================================================== -->
+    <section id="tab-report" class="tab-panel hidden">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <h3 class="panel-title">Relatório Consolidado do Grupo Águas Claras</h3>
+              <span id="reportPeriodBadge" class="badge badge-transfer">Dezembro de 2026</span>
+            </div>
+            <p class="panel-subtitle">Balanço financeiro, frequência de reuniões, ingressos e média de 7ª Tradição (Contribuição) por reunião e por membro efetivo.</p>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;" class="no-print">
+            <div class="mode-pills" role="group" aria-label="Modo de período do relatório">
+              <button type="button" class="mode-pill active" data-action="set-report-mode" data-mode="month">Mensal</button>
+              <button type="button" class="mode-pill" data-action="set-report-mode" data-mode="custom">Período (Início–Fim)</button>
+              <button type="button" class="mode-pill" data-action="set-report-mode" data-mode="year">Anual</button>
+              <button type="button" class="mode-pill" data-action="set-report-mode" data-mode="all">Geral</button>
+            </div>
+            <select id="reportMonthSelect" style="width: auto;"></select>
+            <div id="reportCustomRangeWrap" class="hidden" style="display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+              <input id="reportStartDate" type="date" style="width: auto;" aria-label="Data inicial do relatório" />
+              <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">até</span>
+              <input id="reportEndDate" type="date" style="width: auto;" aria-label="Data final do relatório" />
+            </div>
+            <select id="reportYearSelect" class="hidden" style="width: auto;"></select>
+            <button type="button" class="btn btn-primary" data-action="download-group-pdf">Baixar PDF</button>
+            <button type="button" class="btn btn-secondary" data-action="print-report">Imprimir</button>
+          </div>
+        </div>
+
+        <!-- 1. Balanço Financeiro -->
+        <div class="section-header-row">
+          <h4 class="section-kicker">1. Balanço Financeiro do Período</h4>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-top"><span>Saldo Anterior</span></div>
+            <p id="repPrevBalance" class="kpi-value mono">R$ 0,00</p>
+            <p id="repPrevDetail" class="kpi-sub">Dinheiro: R$ 0,00 • Pix: R$ 0,00</p>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-top"><span>Entradas no Período</span></div>
+            <p id="repInflowsTotal" class="kpi-value mono" style="color: var(--success);">+ R$ 0,00</p>
+            <p id="repInflowsSplit" class="kpi-sub">7ª Contribuição: R$ 0,00 • Materiais: R$ 0,00</p>
+          </div>
+          <div class="kpi-card red">
+            <div class="kpi-top"><span>Saídas no Período</span></div>
+            <p id="repOutflowsTotal" class="kpi-value mono" style="color: var(--danger);">- R$ 0,00</p>
+            <p id="repNetResult" class="kpi-sub">Resultado líquido: R$ 0,00</p>
+          </div>
+          <div class="kpi-card navy">
+            <div class="kpi-top"><span>Saldo Final Consolidado</span></div>
+            <p id="repFinalBalance" class="kpi-value mono" style="color: var(--navy-800);">R$ 0,00</p>
+            <p id="repFinalSplit" class="kpi-sub">Dinheiro: R$ 0,00 • Pix: R$ 0,00</p>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="sub-box" style="margin-bottom:0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <strong style="font-size: 0.84rem; color: var(--navy-900);">Composição das Entradas</strong>
+              <span id="repInflowsBadge" class="badge badge-in mono">R$ 0,00</span>
+            </div>
+            <div id="repInflowsBreakdown"></div>
+          </div>
+          <div class="sub-box" style="margin-bottom:0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <strong style="font-size: 0.84rem; color: var(--navy-900);">Composição das Saídas</strong>
+              <span id="repOutflowsBadge" class="badge badge-out mono">R$ 0,00</span>
+            </div>
+            <div id="repOutflowsBreakdown"></div>
+          </div>
+        </div>
+
+        <!-- 2. Indicadores de 7ª Tradição -->
+        <div class="section-header-row" style="margin-top: 18px;">
+          <h4 class="section-kicker">2. Indicadores de 7ª Tradição — Contribuição (Por Reunião e Por Membro Efetivo)</h4>
+          <span style="font-size: 0.74rem; color: var(--text-muted);">Calculado estritamente sobre a 7ª (Contribuição), apenas entre membros efetivos</span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-top"><span>7ª Tradição (Contribuição)</span></div>
+            <p id="repSeventhTotal" class="kpi-value mono">R$ 0,00</p>
+            <p id="repSeventhMethodSplit" class="kpi-sub">Na sala — Espécie: R$ 0,00 • Pix direto: R$ 0,00</p>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top"><span>Média de 7ª por Reunião</span></div>
+            <p id="repSeventhPerMeeting" class="kpi-value mono" style="color: var(--primary);">R$ 0,00</p>
+            <p id="repSeventhMeetingFormula" class="kpi-sub">Base: 0 reuniões no período</p>
+          </div>
+
+          <div class="kpi-card" style="border-color: #7dd3fc; background: #f0f9ff;">
+            <div class="kpi-top"><span style="color: #0c4a6e;">Média de 7ª por Membro Efetivo</span></div>
+            <p id="repSeventhPerMember" class="kpi-value mono" style="color: #0369a1;">R$ 0,00</p>
+            <p id="repSeventhMemberFormula" class="kpi-sub" style="color: #0369a1;">7ª Contribuição ÷ 0 participações de membros</p>
+          </div>
+        </div>
+
+        <!-- 3. Análise de Frequência, Ingressos e Trocas de Ficha -->
+        <div class="section-header-row" style="margin-top: 22px;">
+          <h4 class="section-kicker">3. Análise de Frequência, Ingressos &amp; Trocas de Ficha</h4>
+          <span id="repAttendanceSummary" style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">0 reuniões</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-top"><span>Média de Presenças / Reunião</span></div>
+            <p id="repAvgAttendance" class="kpi-value mono">0,0</p>
+            <p id="repTotalAttendanceSub" class="kpi-sub">Total: 0 presenças em 0 reuniões</p>
+          </div>
+
+          <div class="kpi-card navy">
+            <div class="kpi-top"><span>Média de Membros Efetivos</span></div>
+            <p id="repAvgMembers" class="kpi-value mono" style="color: var(--navy-800);">0,0</p>
+            <p id="repTotalMembersSub" class="kpi-sub">Total: 0 participações de membros</p>
+          </div>
+
+          <div class="kpi-card green">
+            <div class="kpi-top"><span>Média de Ingressos / Reunião</span></div>
+            <p id="repAvgIngressos" class="kpi-value mono" style="color: var(--success);">0,0</p>
+            <p id="repTotalIngressosSub" class="kpi-sub">0 ingressos • 0 visitantes no período</p>
+          </div>
+
+          <div class="kpi-card" style="border-top-color: var(--indigo);">
+            <div class="kpi-top"><span>Trocas de Ficha no Período</span></div>
+            <p id="repTotalChips" class="kpi-value mono" style="color: var(--indigo);">0</p>
+            <p id="repChipsSub" class="kpi-sub">Média: 0,0 fichas por reunião</p>
+          </div>
+        </div>
+
+        <div class="sub-box" style="margin-bottom: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;">
+            <strong style="font-size: 0.84rem; color: var(--navy-900);">Detalhamento das Trocas de Ficha (Tempo Limpo)</strong>
+            <span id="repChipsHighlightBadge" class="badge badge-pix mono">0 entregues</span>
+          </div>
+          <div id="repChipsBreakdown" class="chip-summary-list"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ata</th>
+                <th>Data</th>
+                <th>Tipo / Caráter</th>
+                <th>Presenças</th>
+                <th>Membros</th>
+                <th>Visit. / Ing.</th>
+                <th>Fichas</th>
+                <th>7ª Contrib.</th>
+                <th>Materiais</th>
+              </tr>
+            </thead>
+            <tbody id="repMeetingsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         ABA 4: RELATÓRIOS DO RSG
+         =================================================================== -->
+    <section id="tab-rsg" class="tab-panel hidden">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title">Relatórios do Representante de Serviços Gerais (RSG)</h3>
+            <p class="panel-subtitle">Informes do Comitê de Serviço de Área (CSA PC), Região e Consciência de Grupo.</p>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;" class="no-print">
+            <button type="button" class="btn btn-secondary" data-action="download-all-rsg-pdf">Baixar Todos em PDF</button>
+            <button type="button" id="btnQuickNewRsg" class="btn btn-primary hidden" data-action="switch-tab" data-tab="tab-new-rsg">
+              + Inserir Relatório RSG
+            </button>
+          </div>
+        </div>
+        <div id="rsgReportsList" class="rsg-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         ABA 5: REGISTRAR REUNIÃO (SECRETÁRIO / RSG / TESOUREIRO)
+         =================================================================== -->
+    <section id="tab-new-meeting" class="tab-panel hidden">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title">Registrar Ata de Reunião</h3>
+            <p class="panel-subtitle">Os valores informados de 7ª Tradição e Venda de Materiais são lançados automaticamente no Livro-Caixa.</p>
+          </div>
+        </div>
+        <form id="formNewMeeting">
+          <!-- Bloco 1: Dados Gerais -->
+          <div class="sub-box">
+            <p class="sub-box-title">1. Dados da Reunião &amp; Frequência</p>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="meetingNumber">Número da Reunião *</label>
+                <input id="meetingNumber" type="number" min="1" step="1" required class="mono" />
+              </div>
+
+              <div class="form-group">
+                <label for="meetingDate">Data da Reunião *</label>
+                <input id="meetingDate" type="date" required />
+              </div>
+
+              <div class="form-group">
+                <label for="meetingType">Tipo da Reunião *</label>
+                <select id="meetingType" required>
+                  <option value="Partilha">Partilha</option>
+                  <option value="Temática">Temática</option>
+                  <option value="Serviço">Serviço</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="meetingCarater">Caráter da Reunião *</label>
+                <select id="meetingCarater" required>
+                  <option value="Aberta">Aberta</option>
+                  <option value="Fechada">Fechada</option>
+                </select>
+                <span id="meetingCaraterHint" class="field-hint">Aplicável para Partilha e Temática</span>
+              </div>
+
+              <div class="form-group">
+                <label for="meetingAttendance">Total de Presenças *</label>
+                <input id="meetingAttendance" type="number" min="0" step="1" value="10" required class="mono" />
+                <span class="field-hint">Total geral de pessoas na sala</span>
+              </div>
+
+              <div class="form-group">
+                <label for="meetingVisitors">Visitantes (inclui ingressos) *</label>
+                <input id="meetingVisitors" type="number" min="0" step="1" value="0" required class="mono" />
+                <span class="field-hint">Quem ingressa + visitantes que não ingressam</span>
+              </div>
+
+              <div class="form-group">
+                <label for="meetingIngressos">Desses visitantes, quantos ingressaram?</label>
+                <input id="meetingIngressos" type="number" min="0" step="1" value="0" class="mono" />
+                <span class="field-hint">Ingressos (1ª vez em NA) — subconjunto de Visitantes</span>
+              </div>
+
+              <div class="form-group">
+                <label>Membros Efetivos (calculado)</label>
+                <input id="meetingMembersCalc" type="text" value="10" readonly class="mono" style="background:#f1f5f9; color:var(--navy-800); font-weight:700;" />
+                <span class="field-hint">Presenças − Visitantes (usado na média da 7ª)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bloco 2: Trocas de Ficha (Chaveiros de Tempo Limpo) -->
+          <div class="sub-box">
+            <p class="sub-box-title">2. Trocas de Ficha (Chaveiros de Tempo Limpo)</p>
+            <div class="chip-grid">
+              <div class="chip-field">
+                <label class="chip-label-row" for="chipBranca"><span class="chip-dot" style="background:#ffffff;"></span> Branca (Ingresso)</label>
+                <input id="chipBranca" type="number" min="0" step="1" value="0" class="mono" />
+              </div>
+              <div class="chip-field">
+                <label class="chip-label-row" for="chip30d"><span class="chip-dot" style="background:#f97316;"></span> Laranja (30 dias)</label>
+                <input id="chip30d" type="number" min="0" step="1" value="0" class="mono" />
+              </div>
+              <div class="chip-field">
+                <label class="chip-label-row" for="chip60d"><span class="chip-dot" style="background:#16a34a;"></span> Verde (60 dias)</label>
+                <input id="chip60d" type="number" min="0" step="1" value="0" class="mono" />
+              </div>
+              <div class="chip-field">
+                <label class="chip-label-row" for="chip90d"><span class="chip-dot" style="background:#dc2626;"></span> Vermelha (90 dias)</label>
+                <input id="chip90d" type="number" min="0" step="1" value="0" class="mono" />
+              </div>
+              <div class="chip-field">
+                <label class="chip-label-row" for="chip6m"><span class="chip-dot" style="background:#2563eb;"></span> Azul (6 meses)</label>
+                <input id="chip6m" type="number" min="0" step="1" value="0" class="mono" />
+              </div>
+              <div class="chip-field">
+                <label class="chip-label-row" for="chip9m"><span class="chip-dot" style="background:#eab308;"></span> Amarela (9 meses)</label>
+                <input id="chip9m" type="number" min="0" step="1" value="0" class="mono" />
+              </div>
+              <div class="chip-field">
+                <label class="chip-label-row" for="chip1a"><span class="chip-dot" style="background:#d9f99d;"></span> 1 Ano (Brilha)</label>
+                <input id="chip1a" type="number" min="0" step="1" value="0" class="mono" />
+              </div>
+              <div class="chip-field">
+                <label class="chip-label-row" for="chip18m"><span class="chip-dot" style="background:#94a3b8;"></span> Cinza (18 meses)</label>
+                <input id="chip18m" type="number" min="0" step="1" value="0" class="mono" />
+              </div>
+              <div class="chip-field">
+                <label class="chip-label-row" for="chipMulti"><span class="chip-dot" style="background:#0f172a;"></span> Preta (Múltiplos anos)</label>
+                <input id="chipMulti" type="number" min="0" step="1" value="0" class="mono" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Bloco 3: 7ª Tradição (com conversão Espécie -> Pix pelo Secretário) -->
+          <div class="sub-box">
+            <p class="sub-box-title">3. 7ª Tradição (Contribuição Voluntária)</p>
+            <div class="form-grid" style="margin-bottom: 10px;">
+              <div class="form-group">
+                <label for="meetingSeventhCash">7ª Tradição — Espécie na Sala (R$)</label>
+                <input id="meetingSeventhCash" type="number" min="0" step="0.01" value="0" class="mono" />
+              </div>
+
+              <div class="form-group">
+                <label for="meetingSeventhPix">7ª Tradição — Pix Direto (R$)</label>
+                <input id="meetingSeventhPix" type="number" min="0" step="0.01" value="0" class="mono" />
+              </div>
+            </div>
+
+            <label class="check-card" for="meetingSeventhCashToPix">
+              <input id="meetingSeventhCashToPix" type="checkbox" />
+              <div class="check-card-text">
+                <strong>7ª em Dinheiro convertida para Pix pelo Secretário na reunião</strong>
+                <span>Marque se o Secretário ficou com as cédulas/moedas e transferiu o valor via Pix direto para a conta do grupo. O lançamento entrará em <strong>Pix / Conta</strong> com a marcação <em>Espécie → Pix (Convertido na Reunião)</em>, sem duplicar no Caixa Físico.</span>
+              </div>
+            </label>
+          </div>
+
+          <!-- Bloco 3: Venda de Materiais / Literatura -->
+          <div class="sub-box">
+            <p class="sub-box-title">4. Venda de Literatura / Materiais (não entra na média da 7ª)</p>
+            <div class="form-grid" style="margin-bottom: 10px;">
+              <div class="form-group">
+                <label for="meetingMatCash">Venda Materiais — Espécie (R$)</label>
+                <input id="meetingMatCash" type="number" min="0" step="0.01" value="0" class="mono" />
+              </div>
+
+              <div class="form-group">
+                <label for="meetingMatPix">Venda Materiais — Pix Direto (R$)</label>
+                <input id="meetingMatPix" type="number" min="0" step="0.01" value="0" class="mono" />
+              </div>
+            </div>
+
+            <label class="check-card" for="meetingMatCashToPix">
+              <input id="meetingMatCashToPix" type="checkbox" />
+              <div class="check-card-text">
+                <strong>Venda de Materiais em Dinheiro convertida para Pix pelo Secretário na reunião</strong>
+                <span>Entrará diretamente em <strong>Pix / Conta</strong> com a etiqueta <em>Espécie → Pix (Convertido na Reunião)</em>.</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="form-group span-full" style="margin-bottom: 14px;">
+            <label for="meetingNotes">Observações / Tema / Fichas Entregues</label>
+            <textarea id="meetingNotes" placeholder="Registre o tema da reunião, entregas de fichas ou avisos do grupo..."></textarea>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 8px;">
+            <button type="submit" class="btn btn-primary">Salvar Ata de Reunião</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         ABA 6: LANÇAR TESOURARIA (EXCLUSIVO TESOUREIRO)
+         =================================================================== -->
+    <section id="tab-treasury" class="tab-panel hidden">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title">Novo Lançamento na Tesouraria</h3>
+            <p class="panel-subtitle">Use "Transferência Interna" ao depositar dinheiro em espécie na conta/Pix para não duplicar a receita.</p>
+          </div>
+        </div>
+        <form id="formTreasury">
+          <div class="form-grid" style="margin-bottom: 14px;">
+            <div class="form-group">
+              <label for="txTypeSelect">Tipo de Movimentação *</label>
+              <select id="txTypeSelect" required>
+                <option value="Entrada">Entrada</option>
+                <option value="Saída">Saída</option>
+                <option value="Transferência">Transferência Interna</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="txDate">Data *</label>
+              <input id="txDate" type="date" required />
+            </div>
+
+            <div class="form-group">
+              <label for="txAmount">Valor (R$) *</label>
+              <input id="txAmount" type="number" step="0.01" min="0.01" required placeholder="0,00" class="mono" />
+            </div>
+
+            <div class="form-group" id="wrapTxCategory">
+              <label for="txCategorySelect">Categoria *</label>
+              <select id="txCategorySelect" required></select>
+            </div>
+
+            <div class="form-group" id="wrapTxMethod">
+              <label for="txMethodSelect">Meio / Conta *</label>
+              <select id="txMethodSelect" required>
+                <option value="Dinheiro (Espécie)">Dinheiro (Espécie)</option>
+                <option value="Pix / Conta">Pix / Conta</option>
+              </select>
+            </div>
+
+            <div class="form-group span-full">
+              <label for="txDescription">Descrição / Histórico *</label>
+              <input id="txDescription" type="text" required placeholder="Ex.: Compra de café e copos, repasse ao CSA PC, depósito em conta..." />
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end;">
+            <button type="submit" class="btn btn-primary">Registrar no Livro-Caixa</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         ABA 7: NOVO RELATÓRIO RSG (EXCLUSIVO RSG)
+         =================================================================== -->
+    <section id="tab-new-rsg" class="tab-panel hidden">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title">Publicar Relatório do RSG</h3>
+            <p class="panel-subtitle">Compartilhe os repasses do CSA PC, eventos da Área e moções com a Consciência de Grupo.</p>
+          </div>
+        </div>
+        <form id="formNewRsg">
+          <div class="form-grid" style="margin-bottom: 14px;">
+            <div class="form-group">
+              <label for="rsgDate">Data *</label>
+              <input id="rsgDate" type="date" required />
+            </div>
+            <div class="form-group span-2">
+              <label for="rsgInstance">Instância / Reunião *</label>
+              <input id="rsgInstance" type="text" value="CSA Plano Piloto (CSA PC)" required />
+            </div>
+            <div class="form-group span-full">
+              <label for="rsgTitle">Título do Relatório *</label>
+              <input id="rsgTitle" type="text" required placeholder="Ex.: Informes da Reunião Ordinária do CSA PC — Dezembro" />
+            </div>
+            <div class="form-group span-full">
+              <label for="rsgSummary">Resumo dos Repasses e Encaminhamentos *</label>
+              <textarea id="rsgSummary" required placeholder="Descreva os informes, eventos, necessidade de servidores e votações..."></textarea>
+            </div>
+            <div class="form-group span-full">
+              <label for="rsgRepasseNote">Nota de Repasse / Financeiro (opcional)</label>
+              <input id="rsgRepasseNote" type="text" placeholder="Ex.: Sugestão de repasse da 7ª Tradição ao CSA aprovada..." />
+            </div>
+          </div>
+          <div style="display: flex; justify-content: flex-end;">
+            <button type="submit" class="btn btn-primary">Publicar Relatório do RSG</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé com Guia de Configuração Cloud (Supabase + E-mail Institucional) -->
+  <footer class="app-footer">
+    <div class="container">
+      <div class="footer-inner" style="align-items: center;">
+        <span><strong>Grupo Águas Claras (NA • CSA PC)</strong> — Sistema de Gestão Financeira, Atas e Transparência.</span>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span id="cloudSyncBadge" class="badge badge-neutral">Conectando ao Supabase...</span>
+          <button type="button" class="btn btn-secondary btn-sm" data-action="toggle-setup-guide">Configurar Nuvem &amp; E-mail Institucional</button>
+        </div>
+      </div>
+
+      <div id="setupGuideBox" class="hidden" style="margin-top: 12px; background: #f8fafc; border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 14px; color: var(--text-main);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <strong style="font-size: 0.84rem; color: var(--primary);">Guia Rápido — Rotação de Encargos com E-mail Institucional (CSA PC) + Supabase</strong>
+          <button type="button" class="btn btn-secondary btn-sm" data-action="toggle-setup-guide">Fechar</button>
+        </div>
+        <ol style="margin: 0; padding-left: 18px; font-size: 0.78rem; line-height: 1.6; color: var(--text-muted);">
+          <li>Projeto Supabase conectado em <code>https://xjfrnljdocgqxjpcrrit.supabase.co</code> vinculado ao e-mail institucional <code>aguasclaras.csapc@gmail.com</code>.</li>
+          <li>Os 3 encargos utilizam os usuários curtos <code>tesouraria.aguasclaras</code>, <code>secretaria.aguasclaras</code> e <code>rsg.aguasclaras</code> (traduzidos automaticamente para aliases <code>+</code> no Gmail).</li>
+          <li>Nas trocas de encargo, clique em <strong>Entrar (Servidor) → Rotação de Encargo / Redefinir Senha</strong>: o link de nova senha chega na caixa de entrada de <code>aguasclaras.csapc@gmail.com</code>.</li>
+        </ol>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Modal de Login do Servidor & Rotação de Senha -->
+  <div id="loginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="modal-box" style="max-width: 470px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <div>
+          <h4 id="loginModalTitle" style="margin: 0; font-size: 1rem;">Acesso de Servidor — Grupo Águas Claras</h4>
+          <p style="margin: 2px 0 0; font-size: 0.75rem; color: var(--text-muted);">Selecione o encargo ou digite o usuário curto (ex.: tesouraria.aguasclaras).</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="close-login-modal">Fechar</button>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px;">
+        <button type="button" class="btn btn-secondary btn-sm" data-action="prefill-role-login" data-role="tesoureiro">Tesouraria</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="prefill-role-login" data-role="secretario">Secretaria</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="prefill-role-login" data-role="rsg">RSG</button>
+      </div>
+
+      <form id="formServerLogin">
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label for="loginEmail">Usuário do Encargo *</label>
+          <input id="loginEmail" type="text" required placeholder="tesouraria.aguasclaras" autocomplete="username" />
+        </div>
+
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label for="loginPassword">Senha *</label>
+          <input id="loginPassword" type="password" required placeholder="••••••••" autocomplete="current-password" />
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;">
+          <button type="button" class="btn btn-secondary btn-sm" data-action="trigger-password-recovery">
+            Rotação de Encargo / Redefinir Senha
+          </button>
+          <button type="submit" class="btn btn-primary">Entrar no Encargo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Definição / Troca de Nova Senha -->
+  <div id="passwordResetModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="passwordResetModalTitle">
+    <div class="modal-box" style="max-width: 440px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <div>
+          <h4 id="passwordResetModalTitle" style="margin: 0; font-size: 1rem;">Definir Nova Senha do Encargo</h4>
+          <p id="passwordResetSubtitle" style="margin: 2px 0 0; font-size: 0.75rem; color: var(--text-muted);">Atualize a senha para o novo servidor assumir o encargo com segurança.</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="close-pass-modal">Fechar</button>
+      </div>
+
+      <form id="formUpdatePassword">
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label for="newEncargoPassword">Nova Senha (mínimo 6 caracteres) *</label>
+          <input id="newEncargoPassword" type="password" minlength="6" required placeholder="Digite a nova senha" />
+        </div>
+        <div class="form-group" style="margin-bottom: 14px;">
+          <label for="confirmEncargoPassword">Confirmar Nova Senha *</label>
+          <input id="confirmEncargoPassword" type="password" minlength="6" required placeholder="Repita a nova senha" />
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn btn-secondary" data-action="close-pass-modal">Cancelar</button>
+          <button type="submit" class="btn btn-success">Salvar Nova Senha</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Edição de Lançamento (Exclusivo Tesoureiro) -->
+  <div id="editTxModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editTxModalTitle">
+    <div class="modal-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h4 id="editTxModalTitle" style="margin: 0; font-size: 1rem;">Editar Lançamento</h4>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="close-edit-modal">Fechar</button>
+      </div>
+      <form id="formEditTxModal">
+        <input type="hidden" id="modalEditTxId" value="" />
+        <div class="form-grid" style="margin-bottom: 12px;">
+          <div class="form-group">
+            <label for="modalTxType">Tipo *</label>
+            <select id="modalTxType" required>
+              <option value="Entrada">Entrada</option>
+              <option value="Saída">Saída</option>
+              <option value="Transferência">Transferência Interna</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="modalTxDate">Data *</label>
+            <input id="modalTxDate" type="date" required />
+          </div>
+          <div class="form-group">
+            <label for="modalTxAmount">Valor (R$) *</label>
+            <input id="modalTxAmount" type="number" step="0.01" min="0.01" required class="mono" />
+          </div>
+          <div class="form-group" id="wrapModalTxCategory">
+            <label for="modalTxCategory">Categoria *</label>
+            <select id="modalTxCategory" required></select>
+          </div>
+          <div class="form-group" id="wrapModalTxMethod">
+            <label for="modalTxMethod">Meio / Conta *</label>
+            <select id="modalTxMethod" required>
+              <option value="Dinheiro (Espécie)">Dinheiro (Espécie)</option>
+              <option value="Pix / Conta">Pix / Conta</option>
+            </select>
+          </div>
+          <div class="form-group span-full" id="wrapModalConverted">
+            <label class="check-card" for="modalTxConvertedFromCash">
+              <input id="modalTxConvertedFromCash" type="checkbox" />
+              <div class="check-card-text">
+                <strong>Espécie → Pix (Convertido na Reunião)</strong>
+                <span>Sinaliza que o valor foi arrecadado em dinheiro na sala e convertido em Pix pelo Secretário.</span>
+              </div>
+            </label>
+          </div>
+          <div class="form-group span-full">
+            <label for="modalTxDescription">Descrição *</label>
+            <input id="modalTxDescription" type="text" required />
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn btn-secondary" data-action="close-edit-modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       SCRIPT AUTOCONTIDO: SUPABASE AUTH + PDF WINANSI + REGRAS DO GRUPO
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      var SUPABASE_CONFIG = {
+        url: 'https://xjfrnljdocgqxjpcrrit.supabase.co',
+        anonKey: 'sb_publishable_Ouu6PXfRcdZqjU5DZLyqSQ_NDkbKWmq',
+        institutionalEmail: 'aguasclaras.csapc@gmail.com',
+        stateTable: 'grupo_estado',
+        stateRowId: 'aguas_claras_principal'
+      };
+
+      var STORAGE_KEY = 'grupo_aguas_claras_na_db_v8';
+
+      var CATEGORIES = {
+        Entrada: [
+          '7ª Tradição',
+          'Venda de Literatura / Materiais',
+          'Rendimentos da Conta / Reserva'
+        ],
+        Saída: [
+          'Compra de Literatura / Materiais',
+          'Mantimentos',
+          'Aluguel / Contribuição de Espaço',
+          'Repasses de 7ª Tradição',
+          'Despesas Operacionais / Outros'
+        ]
+      };
+
+      var CHIP_TYPES = [
+        { key: 'branca', inputId: 'chipBranca', label: 'Branca (Ingresso)', short: 'Branca', color: '#ffffff' },
+        { key: 'd30', inputId: 'chip30d', label: 'Laranja (30 dias)', short: '30d', color: '#f97316' },
+        { key: 'd60', inputId: 'chip60d', label: 'Verde (60 dias)', short: '60d', color: '#16a34a' },
+        { key: 'd90', inputId: 'chip90d', label: 'Vermelha (90 dias)', short: '90d', color: '#dc2626' },
+        { key: 'm6', inputId: 'chip6m', label: 'Azul (6 meses)', short: '6m', color: '#2563eb' },
+        { key: 'm9', inputId: 'chip9m', label: 'Amarela (9 meses)', short: '9m', color: '#eab308' },
+        { key: 'y1', inputId: 'chip1a', label: '1 Ano (Brilha)', short: '1 ano', color: '#d9f99d' },
+        { key: 'm18', inputId: 'chip18m', label: 'Cinza (18 meses)', short: '18m', color: '#94a3b8' },
+        { key: 'multi', inputId: 'chipMulti', label: 'Preta (Múltiplos anos)', short: 'Múlt. anos', color: '#0f172a' }
+      ];
+
+      var ROLE_CONFIG = {
+        consulta: {
+          label: 'Consulta (Público)',
+          badge: 'Somente Leitura',
+          description: 'Modo Consulta Pública: acesso livre para todos os membros acompanharem saldos, movimentações, reuniões, relatórios do RSG e relatório analítico.',
+          canRecordMeeting: false,
+          canPostRsg: false,
+          canManageTreasury: false
+        },
+        secretario: {
+          label: 'Secretário',
+          badge: 'Secretaria Ativa',
+          description: 'Perfil Secretário: habilitado para registrar atas de reunião (Partilha, Temática ou Serviço), frequência, ingressos, 7ª Tradição (inclusive espécie convertida em Pix) e Venda de Materiais.',
+          canRecordMeeting: true,
+          canPostRsg: false,
+          canManageTreasury: false
+        },
+        rsg: {
+          label: 'RSG',
+          badge: 'RSG + Secretaria',
+          description: 'Perfil RSG: habilitado para publicar relatórios do encargo de RSG (CSA PC / Região) e registrar reuniões na Secretaria em substituições ocasionais.',
+          canRecordMeeting: true,
+          canPostRsg: true,
+          canManageTreasury: false
+        },
+        tesoureiro: {
+          label: 'Tesoureiro',
+          badge: 'Tesouraria',
+          description: 'Perfil Tesoureiro: controle completo de entradas, saídas, rendimentos, compras, mantimentos, repasses, transferências internas, edição/exclusão no Livro-Caixa e registro de reuniões em substituições ocasionais.',
+          canRecordMeeting: true,
+          canPostRsg: false,
+          canManageTreasury: true
+        }
+      };
+
+      var DEFAULT_DATA = {
+        transactions: [
+          {
+            id: 'tx-1',
+            date: '2026-12-01',
+            type: 'Entrada',
+            category: '7ª Tradição',
+            method: 'Pix / Conta',
+            convertedFromCash: false,
+            description: 'Saldo inicial em conta / coletas acumuladas',
+            amount: 320.00
+          },
+          {
+            id: 'tx-2',
+            date: '2026-12-09',
+            type: 'Entrada',
+            category: '7ª Tradição',
+            method: 'Pix / Conta',
+            convertedFromCash: true,
+            description: '7ª Tradição (Espécie → Pix pelo Secretário) — Ata #1 (09/12/2026)',
+            amount: 65.00
+          }
+        ],
+        meetings: [
+          {
+            id: 'mtg-1',
+            number: 1,
+            date: '2026-12-09',
+            type: 'Partilha',
+            carater: 'Aberta',
+            totalAttendance: 16,
+            visitors: 2,
+            ingressos: 1,
+            seventhCash: 65.00,
+            seventhCashToPix: true,
+            seventhPix: 0,
+            matCash: 0,
+            matCashToPix: false,
+            matPix: 0,
+            chips: { branca: 1, d30: 1, d60: 0, d90: 0, m6: 0, m9: 0, y1: 0, m18: 0, multi: 0 },
+            notes: 'Reunião regular com partilhas sobre recuperação e entrega de ficha de 30 dias.'
+          }
+        ],
+        rsgReports: [
+          {
+            id: 'rsg-1',
+            date: '2026-12-07',
+            instance: 'CSA Plano Piloto (CSA PC)',
+            title: 'Informes da Reunião Ordinária do CSA PC',
+            summary: 'Comitê de IP e H&I solicitando voluntários dos grupos locais para as escalas de janeiro. Calendário de eventos da Área atualizado.',
+            repasseNote: 'Repasse de 7ª Tradição ao CSA aprovado em Consciência de Grupo.'
+          }
+        ]
+      };
+
+      var state = {
+        currentRole: 'consulta',
+        activeTab: 'tab-database',
+        reportMode: 'month',
+        db: null
+      };
+
+      var supabaseClient = null;
+      var recoveryTargetRole = null;
+
+      function byId(id) { return document.getElementById(id); }
+      function setVisible(el, show) { if (el) el.classList.toggle('hidden', !show); }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getTodayISO() {
+        var d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function formatDateBR(iso) {
+        if (!iso || iso.indexOf('-') === -1) return iso || '-';
+        var parts = iso.split('-');
+        return parts[2] + '/' + parts[1] + '/' + parts[0];
+      }
+
+      function formatBRL(val) {
+        return (Number(val) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      }
+
+      function showToast(msg, type) {
+        var container = byId('toastContainer');
+        if (!container) return;
+        var el = document.createElement('div');
+        el.className = 'toast' + (type ? ' ' + type : '');
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(function () { el.remove(); }, 3800);
+      }
+
+      // =====================================================================
+      // USUÁRIOS CURTOS <-> ALIASES DO E-MAIL INSTITUCIONAL
+      // =====================================================================
+      function getShortUsernameForRole(roleKey) {
+        if (roleKey === 'tesoureiro') return 'tesouraria.aguasclaras';
+        if (roleKey === 'secretario') return 'secretaria.aguasclaras';
+        if (roleKey === 'rsg') return 'rsg.aguasclaras';
+        return '';
+      }
+
+      function resolveLoginEmail(rawInput) {
+        var clean = String(rawInput || '').trim().toLowerCase();
+        if (!clean) return '';
+        if (clean.indexOf('@') !== -1) return clean;
+        var base = SUPABASE_CONFIG.institutionalEmail;
+        var atIdx = base.indexOf('@');
+        var localPart = base.slice(0, atIdx).split('+')[0];
+        var domainPart = base.slice(atIdx);
+        return localPart + '+' + clean + domainPart;
+      }
+
+      function resolveRoleFromEmailOrMeta(email, userMeta) {
+        if (userMeta && userMeta.role && ROLE_CONFIG[userMeta.role]) {
+          return userMeta.role;
+        }
+        var lower = String(email || '').toLowerCase();
+        if (lower.indexOf('tesour') !== -1) return 'tesoureiro';
+        if (lower.indexOf('secret') !== -1) return 'secretario';
+        if (lower.indexOf('rsg') !== -1) return 'rsg';
+        return 'consulta';
+      }
+
+      // =====================================================================
+      // PERSISTÊNCIA LOCAL + SUPABASE
+      // =====================================================================
+      function loadDatabase() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            return {
+              transactions: parsed.transactions || [],
+              meetings: parsed.meetings || [],
+              rsgReports: parsed.rsgReports || []
+            };
+          }
+        } catch (err) {}
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+
+      function saveDatabase(data) {
+        var target = data || state.db;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(target));
+        } catch (err) {}
+
+        if (supabaseClient && state.currentRole !== 'consulta') {
+          supabaseClient
+            .from(SUPABASE_CONFIG.stateTable)
+            .upsert({
+              id: SUPABASE_CONFIG.stateRowId,
+              payload: target,
+              updated_at: new Date().toISOString()
+            })
+            .then(function (res) {
+              if (res && res.error) {
+                showToast('Aviso ao salvar na nuvem: ' + res.error.message, 'error');
+              }
+            });
+        }
+      }
+
+      function initSupabase() {
+        var badge = byId('cloudSyncBadge');
+        if (!window.supabase || !SUPABASE_CONFIG.url || !SUPABASE_CONFIG.anonKey) {
+          if (badge) {
+            badge.textContent = 'Modo Local (Offline)';
+            badge.className = 'badge badge-neutral';
+          }
+          return;
+        }
+
+        supabaseClient = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+        if (badge) {
+          badge.textContent = 'Nuvem Conectada • ' + SUPABASE_CONFIG.institutionalEmail;
+          badge.className = 'badge badge-in';
+        }
+
+        supabaseClient
+          .from(SUPABASE_CONFIG.stateTable)
+          .select('payload')
+          .eq('id', SUPABASE_CONFIG.stateRowId)
+          .maybeSingle()
+          .then(function (res) {
+            if (res && res.data && res.data.payload) {
+              var p = res.data.payload;
+              state.db = {
+                transactions: p.transactions || p.transacoes || [],
+                meetings: p.meetings || p.reunioes || [],
+                rsgReports: p.rsgReports || p.rsgRelatorios || []
+              };
+              try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state.db)); } catch (e) {}
+              renderAll();
+            }
+          });
+
+        supabaseClient.auth.getSession().then(function (res) {
+          var session = res && res.data ? res.data.session : null;
+          if (session && session.user) {
+            var detected = resolveRoleFromEmailOrMeta(session.user.email, session.user.user_metadata);
+            setRole(detected, getShortUsernameForRole(detected) || session.user.email);
+          }
+          if (window.location.hash && window.location.hash.indexOf('type=recovery') !== -1) {
+            openPasswordResetModal(null);
+          }
+        });
+
+        supabaseClient.auth.onAuthStateChange(function (event, session) {
+          if (event === 'PASSWORD_RECOVERY') {
+            var recRole = session && session.user
+              ? resolveRoleFromEmailOrMeta(session.user.email, session.user.user_metadata)
+              : null;
+            if (recRole && recRole !== 'consulta') {
+              setRole(recRole, getShortUsernameForRole(recRole));
+            }
+            openPasswordResetModal(recRole);
+          } else if (event === 'SIGNED_IN' && session && session.user) {
+            var signedRole = resolveRoleFromEmailOrMeta(session.user.email, session.user.user_metadata);
+            setRole(signedRole, getShortUsernameForRole(signedRole));
+          } else if (event === 'SIGNED_OUT') {
+            setRole('consulta');
+          }
+        });
+      }
+
+      // =====================================================================
+      // PERMISSÕES, ABAS E MODAIS
+      // =====================================================================
+      function setRole(roleKey, displayLabel) {
+        if (!ROLE_CONFIG[roleKey]) return;
+        state.currentRole = roleKey;
+        var cfg = ROLE_CONFIG[roleKey];
+        var isAuth = roleKey !== 'consulta';
+
+        var chip = byId('headerActiveRoleChip');
+        if (chip) {
+          chip.textContent = isAuth ? (cfg.label + (displayLabel ? ' • ' + displayLabel : '')) : 'Consulta (Público)';
+          chip.style.background = isAuth ? '#0284c7' : '#0f172a';
+          chip.style.color = isAuth ? '#ffffff' : '#7dd3fc';
+        }
+
+        setVisible(byId('btnOpenLoginModal'), !isAuth);
+        setVisible(byId('btnOpenChangePassModal'), isAuth);
+        setVisible(byId('btnLogoutServer'), isAuth);
+
+        byId('roleDescriptionText').textContent = cfg.description;
+        byId('roleAccessBadge').textContent = cfg.badge;
+
+        setVisible(byId('tabBtnMeetingForm'), cfg.canRecordMeeting);
+        setVisible(byId('btnQuickNewMeeting'), cfg.canRecordMeeting);
+        setVisible(byId('thMeetingActionsCol'), cfg.canRecordMeeting);
+
+        setVisible(byId('tabBtnRsgForm'), cfg.canPostRsg);
+        setVisible(byId('btnQuickNewRsg'), cfg.canPostRsg);
+
+        setVisible(byId('tabBtnTreasuryForm'), cfg.canManageTreasury);
+        setVisible(byId('thActionsCol'), cfg.canManageTreasury);
+
+        if (state.activeTab === 'tab-new-meeting' && !cfg.canRecordMeeting) switchTab('tab-database');
+        else if (state.activeTab === 'tab-new-rsg' && !cfg.canPostRsg) switchTab('tab-database');
+        else if (state.activeTab === 'tab-treasury' && !cfg.canManageTreasury) switchTab('tab-database');
+        else renderAll();
+      }
+
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        document.querySelectorAll('.nav-tab').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
+        });
+        document.querySelectorAll('.tab-panel').forEach(function (panel) {
+          panel.classList.toggle('hidden', panel.id !== tabId);
+        });
+        renderAll();
+      }
+
+      function setReportMode(mode) {
+        state.reportMode = mode;
+        document.querySelectorAll('[data-action="set-report-mode"]').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-mode') === mode);
+        });
+        setVisible(byId('reportMonthSelect'), mode === 'month');
+        setVisible(byId('reportCustomRangeWrap'), mode === 'custom');
+        setVisible(byId('reportYearSelect'), mode === 'year');
+        renderReport();
+      }
+
+      function openLoginModal(defaultRole) {
+        byId('loginEmail').value = getShortUsernameForRole(defaultRole || 'tesoureiro');
+        byId('loginPassword').value = '';
+        byId('loginModal').classList.add('open');
+      }
+
+      function closeLoginModal() { byId('loginModal').classList.remove('open'); }
+
+      function openPasswordResetModal(roleKey) {
+        recoveryTargetRole = roleKey || state.currentRole;
+        var label = ROLE_CONFIG[recoveryTargetRole] ? ROLE_CONFIG[recoveryTargetRole].label : 'Servidor';
+        byId('passwordResetSubtitle').textContent = 'Encargo: ' + label + ' • Defina a nova senha para a passagem de encargo.';
+        byId('newEncargoPassword').value = '';
+        byId('confirmEncargoPassword').value = '';
+        byId('passwordResetModal').classList.add('open');
+      }
+
+      function closePasswordResetModal() {
+        byId('passwordResetModal').classList.remove('open');
+        recoveryTargetRole = null;
+      }
+
+      function populateCategorySelect(selectEl, typeVal, selectedVal) {
+        if (!selectEl) return;
+        var list = CATEGORIES[typeVal] || [];
+        selectEl.innerHTML = list.map(function (cat) {
+          return '<option value="' + escapeHtml(cat) + '">' + escapeHtml(cat) + '</option>';
+        }).join('');
+        if (selectedVal && list.indexOf(selectedVal) !== -1) selectEl.value = selectedVal;
+      }
+
+      function updateMeetingCaraterState() {
+        var typeVal = byId('meetingType').value;
+        var caraterEl = byId('meetingCarater');
+        var hintEl = byId('meetingCaraterHint');
+        if (typeVal === 'Serviço') {
+          caraterEl.disabled = true;
+          hintEl.textContent = 'Reunião de Serviço não exige caráter Aberta/Fechada';
+        } else {
+          caraterEl.disabled = false;
+          hintEl.textContent = 'Aplicável para Partilha e Temática';
+        }
+      }
+
+      function updateTreasuryFormVisibility() {
+        var typeVal = byId('txTypeSelect').value;
+        var isTransfer = typeVal === 'Transferência';
+        setVisible(byId('wrapTxCategory'), !isTransfer);
+        setVisible(byId('wrapTxMethod'), !isTransfer);
+        if (!isTransfer) populateCategorySelect(byId('txCategorySelect'), typeVal);
+      }
+
+      function updateEditModalVisibility() {
+        var typeVal = byId('modalTxType').value;
+        var isTransfer = typeVal === 'Transferência';
+        setVisible(byId('wrapModalTxCategory'), !isTransfer);
+        setVisible(byId('wrapModalTxMethod'), !isTransfer);
+        setVisible(byId('wrapModalConverted'), typeVal === 'Entrada');
+        if (!isTransfer) populateCategorySelect(byId('modalTxCategory'), typeVal);
+      }
+
+      function openEditTxModal(txId) {
+        var tx = state.db.transactions.find(function (t) { return t.id === txId; });
+        if (!tx) return;
+        byId('modalEditTxId').value = tx.id;
+        byId('modalTxType').value = tx.type;
+        byId('modalTxDate').value = tx.date;
+        byId('modalTxAmount').value = tx.amount;
+        byId('modalTxDescription').value = tx.description;
+        byId('modalTxConvertedFromCash').checked = Boolean(tx.convertedFromCash);
+        updateEditModalVisibility();
+        if (tx.type !== 'Transferência') {
+          populateCategorySelect(byId('modalTxCategory'), tx.type, tx.category);
+          byId('modalTxMethod').value = tx.method;
+        }
+        byId('editTxModal').classList.add('open');
+      }
+
+      function closeEditTxModal() { byId('editTxModal').classList.remove('open'); }
+
+      // =====================================================================
+      // CÁLCULOS FINANCEIROS E DE REUNIÕES
+      // =====================================================================
+      function calculateBalances(txList) {
+        var cash = 0;
+        var pix = 0;
+        (txList || []).forEach(function (tx) {
+          var v = Number(tx.amount) || 0;
+          if (tx.type === 'Entrada') {
+            if (tx.method === 'Dinheiro (Espécie)') cash += v;
+            else pix += v;
+          } else if (tx.type === 'Saída') {
+            if (tx.method === 'Dinheiro (Espécie)') cash -= v;
+            else pix -= v;
+          } else if (tx.type === 'Transferência') {
+            cash -= v;
+            pix += v;
+          }
+        });
+        return { cashBalance: cash, pixBalance: pix, totalBalance: cash + pix };
+      }
+
+      function getMeetingAttendanceBreakdown(m) {
+        var visitors = Number(m.visitors) || 0;
+        var ingressos = Number(m.ingressos) || 0;
+        var totalAttendance;
+        var members;
+        if (m && m.totalAttendance !== undefined && m.totalAttendance !== null) {
+          totalAttendance = Number(m.totalAttendance) || 0;
+          members = Math.max(0, totalAttendance - visitors);
+        } else {
+          members = Number(m && m.members) || 0;
+          totalAttendance = members + visitors;
+        }
+        return {
+          members: members,
+          visitors: visitors,
+          ingressos: ingressos,
+          totalAttendance: totalAttendance
+        };
+      }
+
+      function updateCalculatedMembersPreview() {
+        var att = Number(byId('meetingAttendance').value) || 0;
+        var vis = Number(byId('meetingVisitors').value) || 0;
+        var calc = Math.max(0, att - vis);
+        var out = byId('meetingMembersCalc');
+        if (out) out.value = String(calc);
+      }
+
+      function formatMeetingTypeLabel(m) {
+        return m.type === 'Serviço' ? 'Serviço' : (m.type + ' (' + (m.carater || 'Aberta') + ')');
+      }
+
+      function getMeetingChipsSummary(m) {
+        var chips = (m && m.chips) || {};
+        var total = 0;
+        var parts = [];
+        CHIP_TYPES.forEach(function (ct) {
+          var qty = Number(chips[ct.key]) || 0;
+          if (qty > 0) {
+            total += qty;
+            parts.push(qty + ' ' + ct.short);
+          }
+        });
+        return { total: total, text: total > 0 ? parts.join(', ') : '-' };
+      }
+
+      function formatDec1(val) {
+        return (Number(val) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      }
+
+      function getAvailableMonths() {
+        var set = {};
+        set[getTodayISO().slice(0, 7)] = true;
+        state.db.transactions.forEach(function (t) { if (t.date) set[t.date.slice(0, 7)] = true; });
+        state.db.meetings.forEach(function (m) { if (m.date) set[m.date.slice(0, 7)] = true; });
+        return Object.keys(set).sort().reverse();
+      }
+
+      function getAvailableYears() {
+        var set = {};
+        set[getTodayISO().slice(0, 4)] = true;
+        state.db.transactions.forEach(function (t) { if (t.date) set[t.date.slice(0, 4)] = true; });
+        state.db.meetings.forEach(function (m) { if (m.date) set[m.date.slice(0, 4)] = true; });
+        return Object.keys(set).sort().reverse();
+      }
+
+      function formatMonthLabel(ym) {
+        if (!ym || ym === 'all') return 'Todo o Período';
+        var parts = ym.split('-');
+        var names = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+        var idx = parseInt(parts[1], 10) - 1;
+        return (names[idx] || parts[1]) + ' de ' + parts[0];
+      }
+
+      function getReportDateRange() {
+        if (state.reportMode === 'all') {
+          return { start: '0000-01-01', end: '9999-12-31', label: 'Todo o Período' };
+        }
+        if (state.reportMode === 'custom') {
+          var s = byId('reportStartDate').value || (getTodayISO().slice(0, 7) + '-01');
+          var e = byId('reportEndDate').value || getTodayISO();
+          if (s > e) { var tmp = s; s = e; e = tmp; }
+          return { start: s, end: e, label: formatDateBR(s) + ' a ' + formatDateBR(e) };
+        }
+        if (state.reportMode === 'year') {
+          var y = byId('reportYearSelect').value || getTodayISO().slice(0, 4);
+          return { start: y + '-01-01', end: y + '-12-31', label: 'Ano de ' + y };
+        }
+        var ym = byId('reportMonthSelect').value || getTodayISO().slice(0, 7);
+        return { start: ym + '-01', end: ym + '-31', label: formatMonthLabel(ym) };
+      }
+
+      // =====================================================================
+      // RENDERIZAÇÃO
+      // =====================================================================
+      function syncPeriodDropdowns() {
+        var months = getAvailableMonths();
+        var years = getAvailableYears();
+
+        var filterMonth = byId('filterMonth');
+        var curFilter = filterMonth.value || 'all';
+        filterMonth.innerHTML = '<option value="all">Todos os meses</option>' +
+          months.map(function (ym) { return '<option value="' + ym + '">' + formatMonthLabel(ym) + '</option>'; }).join('');
+        filterMonth.value = curFilter;
+
+        var repMonth = byId('reportMonthSelect');
+        var curRepM = repMonth.value || months[0] || getTodayISO().slice(0, 7);
+        repMonth.innerHTML = months.map(function (ym) {
+          return '<option value="' + ym + '">' + formatMonthLabel(ym) + '</option>';
+        }).join('');
+        repMonth.value = curRepM;
+
+        var repYear = byId('reportYearSelect');
+        var curRepY = repYear.value || years[0] || getTodayISO().slice(0, 4);
+        repYear.innerHTML = years.map(function (y) {
+          return '<option value="' + y + '">' + y + '</option>';
+        }).join('');
+        repYear.value = curRepY;
+      }
+
+      function getFilteredTransactions() {
+        var q = (byId('filterSearch').value || '').trim().toLowerCase();
+        var month = byId('filterMonth').value || 'all';
+        var type = byId('filterType').value || 'all';
+        var method = byId('filterMethod').value || 'all';
+        var cat = byId('filterCategory').value || 'all';
+
+        return state.db.transactions.filter(function (tx) {
+          if (q && (tx.description || '').toLowerCase().indexOf(q) === -1 && (tx.category || '').toLowerCase().indexOf(q) === -1) return false;
+          if (month !== 'all' && !(tx.date || '').startsWith(month)) return false;
+          if (type !== 'all' && tx.type !== type) return false;
+          if (method === 'origem_especie') {
+            if (!tx.convertedFromCash) return false;
+          } else if (method !== 'all' && tx.method !== method) {
+            return false;
+          }
+          if (cat !== 'all' && tx.category !== cat) return false;
+          return true;
+        }).sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
+      }
+
+      function renderTransactions() {
+        var allBal = calculateBalances(state.db.transactions);
+        byId('kpiTotalBalance').textContent = formatBRL(allBal.totalBalance);
+        byId('kpiCashBalance').textContent = formatBRL(allBal.cashBalance);
+        byId('kpiPixBalance').textContent = formatBRL(allBal.pixBalance);
+        byId('badgeCountTx').textContent = state.db.transactions.length;
+
+        var filtered = getFilteredTransactions();
+        byId('kpiFilteredCount').textContent = filtered.length;
+
+        var fIn = 0, fOut = 0;
+        filtered.forEach(function (t) {
+          if (t.type === 'Entrada') fIn += Number(t.amount) || 0;
+          else if (t.type === 'Saída') fOut += Number(t.amount) || 0;
+        });
+        byId('kpiFilteredNet').textContent = 'Resultado filtrado: ' + formatBRL(fIn - fOut);
+
+        var canEdit = ROLE_CONFIG[state.currentRole].canManageTreasury;
+        var tbody = byId('txTableBody');
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">Nenhuma movimentação encontrada para os filtros selecionados.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(function (tx) {
+          var badgeClass = tx.type === 'Entrada' ? 'badge-in' : tx.type === 'Saída' ? 'badge-out' : 'badge-transfer';
+          var methodHtml = escapeHtml(tx.method);
+          if (tx.convertedFromCash) {
+            methodHtml += '<br><span class="badge badge-conv" style="margin-top:3px;">Espécie → Pix (Reunião)</span>';
+          }
+          return '<tr>' +
+            '<td class="mono">' + formatDateBR(tx.date) + '</td>' +
+            '<td><span class="badge ' + badgeClass + '">' + escapeHtml(tx.type) + '</span></td>' +
+            '<td>' + escapeHtml(tx.category) + '</td>' +
+            '<td>' + methodHtml + '</td>' +
+            '<td>' + escapeHtml(tx.description) + '</td>' +
+            '<td class="mono"><strong>' + formatBRL(tx.amount) + '</strong></td>' +
+            '<td class="' + (canEdit ? '' : 'hidden') + '">' +
+              '<div style="display:flex; gap:5px;">' +
+                '<button type="button" class="btn btn-secondary btn-sm" data-action="edit-tx" data-id="' + escapeHtml(tx.id) + '">Editar</button>' +
+                '<button type="button" class="btn btn-danger btn-sm" data-action="delete-tx" data-id="' + escapeHtml(tx.id) + '">Excluir</button>' +
+              '</div>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderMeetings() {
+        var sorted = state.db.meetings.slice().sort(function (a, b) {
+          return (b.date || '').localeCompare(a.date || '') || (b.number - a.number);
+        });
+        byId('badgeCountMeetings').textContent = sorted.length;
+
+        var canDel = ROLE_CONFIG[state.currentRole].canRecordMeeting;
+        var tbody = byId('meetingsTableBody');
+        if (sorted.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--text-muted); padding:20px;">Nenhuma ata registrada.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = sorted.map(function (m) {
+          var b = getMeetingAttendanceBreakdown(m);
+          var sev = (Number(m.seventhCash) || 0) + (Number(m.seventhPix) || 0);
+          var mat = (Number(m.matCash) || 0) + (Number(m.matPix) || 0);
+          var sevBadge = (m.seventhCash > 0 && m.seventhCashToPix)
+            ? '<br><span class="badge badge-conv" style="margin-top:3px;">Espécie → Pix</span>'
+            : '';
+          var matBadge = (m.matCash > 0 && m.matCashToPix)
+            ? '<br><span class="badge badge-conv" style="margin-top:3px;">Espécie → Pix</span>'
+            : '';
+
+          var ch = getMeetingChipsSummary(m);
+          return '<tr>' +
+            '<td class="mono"><strong>#' + m.number + '</strong></td>' +
+            '<td class="mono">' + formatDateBR(m.date) + '</td>' +
+            '<td>' + escapeHtml(formatMeetingTypeLabel(m)) + '</td>' +
+            '<td><strong>' + b.totalAttendance + '</strong> <span style="color:var(--text-muted); font-size:0.78rem;">(' + b.members + ' memb., ' + b.visitors + ' vis., ' + b.ingressos + ' ing.)</span></td>' +
+            '<td style="font-size:0.79rem;">' + (ch.total > 0 ? '<strong>' + ch.total + '</strong> <span style="color:var(--text-muted);">(' + escapeHtml(ch.text) + ')</span>' : '<span style="color:var(--text-muted);">-</span>') + '</td>' +
+            '<td class="mono">' + formatBRL(sev) + sevBadge + '</td>' +
+            '<td class="mono">' + formatBRL(mat) + matBadge + '</td>' +
+            '<td>' + escapeHtml(m.notes || '-') + '</td>' +
+            '<td class="' + (canDel ? '' : 'hidden') + '">' +
+              '<button type="button" class="btn btn-danger btn-sm" data-action="delete-meeting" data-id="' + escapeHtml(m.id) + '">Excluir</button>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderReport() {
+        var range = getReportDateRange();
+        byId('reportPeriodBadge').textContent = range.label;
+
+        var txBefore = state.db.transactions.filter(function (t) { return t.date < range.start; });
+        var txInPeriod = state.db.transactions.filter(function (t) { return t.date >= range.start && t.date <= range.end; });
+        var txUpToEnd = state.db.transactions.filter(function (t) { return t.date <= range.end; });
+
+        var prevBal = calculateBalances(txBefore);
+        var finalBal = calculateBalances(txUpToEnd);
+
+        var inflowsTotal = 0, inflowsSeventh = 0, inflowsMaterials = 0, inflowsYield = 0, outflowsTotal = 0;
+        var outByCat = {};
+        txInPeriod.forEach(function (tx) {
+          var val = Number(tx.amount) || 0;
+          if (tx.type === 'Entrada') {
+            inflowsTotal += val;
+            if (tx.category === '7ª Tradição') inflowsSeventh += val;
+            else if (tx.category === 'Venda de Literatura / Materiais') inflowsMaterials += val;
+            else if (tx.category === 'Rendimentos da Conta / Reserva') inflowsYield += val;
+          } else if (tx.type === 'Saída') {
+            outflowsTotal += val;
+            outByCat[tx.category] = (outByCat[tx.category] || 0) + val;
+          }
+        });
+
+        var netResult = inflowsTotal - outflowsTotal;
+        byId('repPrevBalance').textContent = formatBRL(prevBal.totalBalance);
+        byId('repPrevDetail').textContent = 'Dinheiro: ' + formatBRL(prevBal.cashBalance) + ' • Pix: ' + formatBRL(prevBal.pixBalance);
+        byId('repInflowsTotal').textContent = '+ ' + formatBRL(inflowsTotal);
+        byId('repInflowsSplit').textContent =
+          '7ª Contribuição: ' + formatBRL(inflowsSeventh) +
+          ' • Materiais: ' + formatBRL(inflowsMaterials) +
+          (inflowsYield > 0 ? ' • Rendimentos: ' + formatBRL(inflowsYield) : '');
+        byId('repOutflowsTotal').textContent = '- ' + formatBRL(outflowsTotal);
+        var netEl = byId('repNetResult');
+        netEl.textContent = 'Resultado líquido: ' + (netResult >= 0 ? '+' : '') + formatBRL(netResult);
+        netEl.style.color = netResult >= 0 ? 'var(--success)' : 'var(--danger)';
+        byId('repFinalBalance').textContent = formatBRL(finalBal.totalBalance);
+        byId('repFinalSplit').textContent = 'Dinheiro: ' + formatBRL(finalBal.cashBalance) + ' • Pix: ' + formatBRL(finalBal.pixBalance);
+
+        // Barras de Entradas
+        byId('repInflowsBadge').textContent = formatBRL(inflowsTotal);
+        var inflowItems = [
+          { label: '7ª Tradição (Contribuições voluntárias)', value: inflowsSeventh, color: '#10b981' },
+          { label: 'Venda de Literatura / Materiais', value: inflowsMaterials, color: '#0284c7' },
+          { label: 'Rendimentos da Conta / Reserva', value: inflowsYield, color: '#6366f1' }
+        ];
+        byId('repInflowsBreakdown').innerHTML = inflowItems.map(function (item) {
+          var pct = inflowsTotal > 0 ? Math.round((item.value / inflowsTotal) * 100) : 0;
+          return '<div class="bar-row">' +
+            '<div class="bar-row-top"><span>' + item.label + '</span><strong class="mono">' + formatBRL(item.value) + ' (' + pct + '%)</strong></div>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%; background:' + item.color + ';"></div></div>' +
+          '</div>';
+        }).join('');
+
+        // Barras de Saídas
+        byId('repOutflowsBadge').textContent = formatBRL(outflowsTotal);
+        var outKeys = Object.keys(outByCat);
+        if (outKeys.length === 0) {
+          byId('repOutflowsBreakdown').innerHTML = '<p style="margin:0; font-size:0.82rem; color:var(--text-muted);">Nenhuma saída registrada no período.</p>';
+        } else {
+          byId('repOutflowsBreakdown').innerHTML = outKeys.map(function (cat) {
+            var val = outByCat[cat];
+            var pct = outflowsTotal > 0 ? Math.round((val / outflowsTotal) * 100) : 0;
+            return '<div class="bar-row">' +
+              '<div class="bar-row-top"><span>' + escapeHtml(cat) + '</span><strong class="mono">' + formatBRL(val) + ' (' + pct + '%)</strong></div>' +
+              '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%; background:#ef4444;"></div></div>' +
+            '</div>';
+          }).join('');
+        }
+
+        // 2. Indicadores de 7ª Tradição & 3. Reuniões
+        var meetingsInPeriod = state.db.meetings
+          .filter(function (m) { return m.date >= range.start && m.date <= range.end; })
+          .sort(function (a, b) { return a.date.localeCompare(b.date) || a.number - b.number; });
+
+        var mtgCount = meetingsInPeriod.length;
+        var sumAtt = 0, sumMembers = 0, sumVisitors = 0, sumIngressos = 0;
+        var sumSeventhCash = 0, sumSeventhPix = 0;
+        var chipTotals = {};
+        var totalChips = 0;
+        CHIP_TYPES.forEach(function (ct) { chipTotals[ct.key] = 0; });
+
+        meetingsInPeriod.forEach(function (m) {
+          var b = getMeetingAttendanceBreakdown(m);
+          sumAtt += b.totalAttendance;
+          sumMembers += b.members;
+          sumVisitors += b.visitors;
+          sumIngressos += b.ingressos;
+          sumSeventhCash += Number(m.seventhCash) || 0;
+          sumSeventhPix += Number(m.seventhPix) || 0;
+          var mc = m.chips || {};
+          CHIP_TYPES.forEach(function (ct) {
+            var q = Number(mc[ct.key]) || 0;
+            chipTotals[ct.key] += q;
+            totalChips += q;
+          });
+        });
+
+        var sumSeventhTotal = sumSeventhCash + sumSeventhPix;
+        var avgPerMtg = mtgCount > 0 ? sumSeventhTotal / mtgCount : 0;
+        var avgPerMem = sumMembers > 0 ? sumSeventhTotal / sumMembers : 0;
+
+        byId('repSeventhTotal').textContent = formatBRL(sumSeventhTotal);
+        byId('repSeventhMethodSplit').textContent = 'Na sala — Espécie: ' + formatBRL(sumSeventhCash) + ' • Pix direto: ' + formatBRL(sumSeventhPix);
+        byId('repSeventhPerMeeting').textContent = formatBRL(avgPerMtg);
+        byId('repSeventhMeetingFormula').textContent = 'Base: ' + mtgCount + ' reunião(ões) no período';
+        byId('repSeventhPerMember').textContent = formatBRL(avgPerMem);
+        byId('repSeventhMemberFormula').textContent = formatBRL(sumSeventhTotal) + ' ÷ ' + sumMembers + ' participações de membros efetivos';
+
+        // KPIs de Frequência, Ingressos e Fichas
+        var avgAtt = mtgCount > 0 ? sumAtt / mtgCount : 0;
+        var avgMem = mtgCount > 0 ? sumMembers / mtgCount : 0;
+        var avgIng = mtgCount > 0 ? sumIngressos / mtgCount : 0;
+        var avgChips = mtgCount > 0 ? totalChips / mtgCount : 0;
+
+        byId('repAvgAttendance').textContent = formatDec1(avgAtt);
+        byId('repTotalAttendanceSub').textContent = 'Total: ' + sumAtt + ' presenças em ' + mtgCount + ' reunião(ões)';
+        byId('repAvgMembers').textContent = formatDec1(avgMem);
+        byId('repTotalMembersSub').textContent = 'Total: ' + sumMembers + ' participações de membros';
+        byId('repAvgIngressos').textContent = formatDec1(avgIng);
+        byId('repTotalIngressosSub').textContent = sumIngressos + ' ingressos • ' + sumVisitors + ' visitantes no período';
+        byId('repTotalChips').textContent = String(totalChips);
+        byId('repChipsSub').textContent = 'Média: ' + formatDec1(avgChips) + ' ficha(s) por reunião';
+        byId('repChipsHighlightBadge').textContent = totalChips + ' entregue(s)';
+
+        var chipBox = byId('repChipsBreakdown');
+        var activeChipsHtml = CHIP_TYPES.filter(function (ct) { return chipTotals[ct.key] > 0; }).map(function (ct) {
+          return '<span class="chip-pill"><span class="chip-dot" style="background:' + ct.color + ';"></span>' + escapeHtml(ct.label) + ': <strong class="mono">' + chipTotals[ct.key] + '</strong></span>';
+        }).join('');
+        chipBox.innerHTML = activeChipsHtml || '<span style="font-size:0.82rem; color:var(--text-muted);">Nenhuma troca de ficha registrada no período.</span>';
+
+        byId('repAttendanceSummary').textContent = mtgCount + ' reunião(ões) • ' + sumAtt + ' presenças (' + sumMembers + ' membros, ' + sumVisitors + ' visitantes, ' + sumIngressos + ' ingressos) • ' + totalChips + ' ficha(s)';
+
+        var repTbody = byId('repMeetingsTableBody');
+        if (meetingsInPeriod.length === 0) {
+          repTbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--text-muted); padding:16px;">Nenhuma reunião registrada neste período.</td></tr>';
+        } else {
+          repTbody.innerHTML = meetingsInPeriod.map(function (m) {
+            var b = getMeetingAttendanceBreakdown(m);
+            var ch = getMeetingChipsSummary(m);
+            var s = (Number(m.seventhCash) || 0) + (Number(m.seventhPix) || 0);
+            var mat = (Number(m.matCash) || 0) + (Number(m.matPix) || 0);
+            return '<tr>' +
+              '<td class="mono"><strong>#' + m.number + '</strong></td>' +
+              '<td class="mono">' + formatDateBR(m.date) + '</td>' +
+              '<td>' + escapeHtml(formatMeetingTypeLabel(m)) + '</td>' +
+              '<td class="mono"><strong>' + b.totalAttendance + '</strong></td>' +
+              '<td class="mono">' + b.members + '</td>' +
+              '<td class="mono">' + b.visitors + ' (' + b.ingressos + ' ing.)</td>' +
+              '<td style="font-size:0.78rem;">' + (ch.total > 0 ? '<strong>' + ch.total + '</strong> (' + escapeHtml(ch.text) + ')' : '-') + '</td>' +
+              '<td class="mono"><strong>' + formatBRL(s) + '</strong></td>' +
+              '<td class="mono">' + formatBRL(mat) + '</td>' +
+            '</tr>';
+          }).join('');
+        }
+      }
+
+      function renderRsgReports() {
+        var container = byId('rsgReportsList');
+        var sorted = state.db.rsgReports.slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
+        byId('badgeCountRsg').textContent = sorted.length;
+
+        var canDel = ROLE_CONFIG[state.currentRole].canPostRsg;
+        if (sorted.length === 0) {
+          container.innerHTML = '<p style="color:var(--text-muted); font-size:0.86rem;">Nenhum relatório do RSG publicado até o momento.</p>';
+          return;
+        }
+
+        container.innerHTML = sorted.map(function (rep) {
+          return '<article class="rsg-card">' +
+            '<div>' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">' +
+                '<span class="badge badge-pix">' + escapeHtml(rep.instance) + '</span>' +
+                '<div style="display:flex; align-items:center; gap:6px;">' +
+                  '<span class="mono" style="font-size:0.75rem; color:var(--text-muted);">' + formatDateBR(rep.date) + '</span>' +
+                  '<button type="button" class="btn btn-secondary btn-sm no-print" data-action="download-rsg-pdf" data-id="' + escapeHtml(rep.id) + '">Baixar PDF</button>' +
+                  (canDel ? '<button type="button" class="btn btn-danger btn-sm no-print" data-action="delete-rsg" data-id="' + escapeHtml(rep.id) + '">Excluir</button>' : '') +
+                '</div>' +
+              '</div>' +
+              '<h4 style="margin:0 0 8px; font-size:0.95rem;">' + escapeHtml(rep.title) + '</h4>' +
+              '<div class="rsg-body">' + escapeHtml(rep.summary) + '</div>' +
+            '</div>' +
+            (rep.repasseNote
+              ? '<div style="font-size:0.78rem; color:var(--text-muted); border-top:1px solid #e2e8f0; padding-top:8px;">' +
+                  '<strong style="color:var(--indigo);">Nota de Repasse:</strong> ' + escapeHtml(rep.repasseNote) +
+                '</div>'
+              : '') +
+          '</article>';
+        }).join('');
+      }
+
+      function renderAll() {
+        syncPeriodDropdowns();
+        renderTransactions();
+        renderMeetings();
+        renderReport();
+        renderRsgReports();
+      }
+
+      // =====================================================================
+      // EXPORTAÇÃO CSV E GERADOR NATIVO DE PDF (WINANSI)
+      // =====================================================================
+      function exportFilteredCSV() {
+        var rows = getFilteredTransactions();
+        var header = ['Data', 'Tipo', 'Categoria', 'Meio', 'Convertido_Especie_Pix', 'Descrição', 'Valor'];
+        var lines = [header.join(';')];
+        rows.forEach(function (t) {
+          lines.push([
+            formatDateBR(t.date),
+            t.type,
+            t.category,
+            t.method,
+            t.convertedFromCash ? 'Sim' : 'Não',
+            '"' + String(t.description || '').replace(/"/g, '""') + '"',
+            String(Number(t.amount || 0).toFixed(2)).replace('.', ',')
+          ].join(';'));
+        });
+        var blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'livro-caixa-aguas-claras-' + getTodayISO() + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('CSV exportado com sucesso!', 'success');
+      }
+
+      var WINANSI_MAP = {
+        0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85,
+        0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A,
+        0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92,
+        0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97,
+        0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C,
+        0x017E: 0x9E, 0x0178: 0x9F
+      };
+
+      function encodeWinAnsiHex(text) {
+        var str = String(text == null ? '' : text);
+        var hex = '';
+        for (var i = 0; i < str.length; i++) {
+          var code = str.charCodeAt(i);
+          var byteVal = 0x3F;
+          if ((code >= 0x20 && code <= 0x7E) || (code >= 0xA0 && code <= 0xFF)) byteVal = code;
+          else if (WINANSI_MAP[code] !== undefined) byteVal = WINANSI_MAP[code];
+          hex += byteVal.toString(16).toUpperCase().padStart(2, '0');
+        }
+        return '<' + hex + '>';
+      }
+
+      function wrapPdfText(text, maxChars) {
+        var paragraphs = String(text == null ? '' : text).split(/\r?\n/);
+        var lines = [];
+        paragraphs.forEach(function (para) {
+          var words = para.split(/\s+/).filter(Boolean);
+          if (words.length === 0) { lines.push(''); return; }
+          var current = '';
+          words.forEach(function (w) {
+            if (!current) current = w;
+            else if ((current.length + 1 + w.length) <= maxChars) current += ' ' + w;
+            else { lines.push(current); current = w; }
+          });
+          if (current) lines.push(current);
+        });
+        return lines;
+      }
+
+      function buildStandardPdfDocument(spec) {
+        var pageW = 595.28, pageH = 841.89, margin = 42, contentW = pageW - margin * 2;
+        var pagesOps = [], ops = [], y = pageH - margin;
+
+        function pushText(x, yPos, text, fontKey, size, rgb) {
+          var c = rgb || [0.06, 0.09, 0.16];
+          ops.push('BT');
+          ops.push('/' + fontKey + ' ' + size.toFixed(1) + ' Tf');
+          ops.push(c[0].toFixed(3) + ' ' + c[1].toFixed(3) + ' ' + c[2].toFixed(3) + ' rg');
+          ops.push('1 0 0 1 ' + x.toFixed(2) + ' ' + yPos.toFixed(2) + ' Tm');
+          ops.push(encodeWinAnsiHex(text) + ' Tj');
+          ops.push('ET');
+        }
+
+        function pushRect(x, yPos, w, h, fillRgb, strokeRgb) {
+          if (fillRgb) ops.push(fillRgb[0].toFixed(3) + ' ' + fillRgb[1].toFixed(3) + ' ' + fillRgb[2].toFixed(3) + ' rg');
+          if (strokeRgb) {
+            ops.push(strokeRgb[0].toFixed(3) + ' ' + strokeRgb[1].toFixed(3) + ' ' + strokeRgb[2].toFixed(3) + ' RG');
+            ops.push('0.6 w');
+          }
+          ops.push(x.toFixed(2) + ' ' + yPos.toFixed(2) + ' ' + w.toFixed(2) + ' ' + h.toFixed(2) + ' re ' + (fillRgb && strokeRgb ? 'B' : fillRgb ? 'f' : 'S'));
+        }
+
+        function drawPageHeader(isFirst) {
+          var headerH = isFirst ? 76 : 44;
+          var topY = pageH - margin - headerH;
+          pushRect(margin, topY, contentW, headerH, [0.059, 0.239, 0.369], null);
+          pushText(margin + 14, pageH - margin - 20, 'NARCÓTICOS ANÔNIMOS • GRUPO ÁGUAS CLARAS (CSA PC)', 'F2', 8.5, [0.49, 0.83, 0.99]);
+          pushText(margin + 14, pageH - margin - 37, spec.title, 'F2', isFirst ? 14 : 11, [1, 1, 1]);
+          if (isFirst) {
+            pushText(margin + 14, pageH - margin - 53, spec.subtitle || '', 'F1', 9.2, [0.88, 0.95, 1]);
+            pushText(margin + 14, pageH - margin - 67, 'Emissão: ' + formatDateBR(getTodayISO()) + '  •  Código: ' + (spec.docCode || 'GAC-NA'), 'F1', 8, [0.75, 0.88, 0.96]);
+          }
+          y = topY - 14;
+        }
+
+        function ensureSpace(neededHeight) {
+          if (y - neededHeight < margin + 34) {
+            pagesOps.push(ops);
+            ops = [];
+            drawPageHeader(false);
+          }
+        }
+
+        drawPageHeader(true);
+
+        if (spec.kpis && spec.kpis.length > 0) {
+          var cols = Math.min(4, spec.kpis.length), gap = 8;
+          var cardW = (contentW - gap * (cols - 1)) / cols, cardH = 46;
+          ensureSpace(cardH + 10);
+          spec.kpis.slice(0, cols).forEach(function (kpi, idx) {
+            var cx = margin + idx * (cardW + gap);
+            pushRect(cx, y - cardH, cardW, cardH, [0.97, 0.98, 0.99], [0.82, 0.86, 0.91]);
+            pushText(cx + 8, y - 15, kpi.label, 'F1', 7.6, [0.35, 0.42, 0.51]);
+            pushText(cx + 8, y - 33, kpi.value, 'F2', 10.5, [0.059, 0.239, 0.369]);
+          });
+          y -= (cardH + 14);
+        }
+
+        (spec.sections || []).forEach(function (sec) {
+          ensureSpace(34);
+          pushRect(margin, y - 18, 3.5, 16, [0.012, 0.412, 0.631], null);
+          pushText(margin + 10, y - 14, sec.heading, 'F2', 10.5, [0.06, 0.09, 0.16]);
+          y -= 24;
+
+          if (sec.paragraphs) {
+            sec.paragraphs.forEach(function (p) {
+              wrapPdfText(p, 92).forEach(function (line) {
+                ensureSpace(14);
+                pushText(margin + 4, y - 10, line, 'F1', 9.2, [0.18, 0.23, 0.31]);
+                y -= 13;
+              });
+              y -= 4;
+            });
+          }
+
+          if (sec.rows && sec.columns) {
+            var rowH = 18;
+            ensureSpace(rowH * 2);
+            pushRect(margin, y - rowH, contentW, rowH, [0.93, 0.95, 0.97], [0.82, 0.86, 0.91]);
+            var cursorX = margin + 6;
+            sec.columns.forEach(function (col) {
+              pushText(cursorX, y - 12.5, col.label, 'F2', 8, [0.22, 0.29, 0.38]);
+              cursorX += col.width;
+            });
+            y -= rowH;
+
+            sec.rows.forEach(function (row, rIdx) {
+              ensureSpace(rowH);
+              if (rIdx % 2 === 1) pushRect(margin, y - rowH, contentW, rowH, [0.985, 0.99, 0.995], null);
+              var rx = margin + 6;
+              sec.columns.forEach(function (col, cIdx) {
+                pushText(rx, y - 12.5, String(row[cIdx] == null ? '' : row[cIdx]), col.bold ? 'F2' : 'F1', 8.2, [0.1, 0.14, 0.21]);
+                rx += col.width;
+              });
+              y -= rowH;
+            });
+            y -= 10;
+          }
+        });
+
+        pagesOps.push(ops);
+
+        var totalPages = pagesOps.length;
+        pagesOps.forEach(function (pOps, idx) {
+          ops = pOps;
+          var footY = margin - 14;
+          pushRect(margin, footY + 12, contentW, 0.6, [0.82, 0.86, 0.91], null);
+          pushText(margin, footY, 'Documento interno de serviço — Narcóticos Anônimos (11ª e 12ª Tradições: Anonimato)', 'F1', 7.5, [0.42, 0.49, 0.58]);
+          pushText(pageW - margin - 62, footY, 'Página ' + (idx + 1) + ' de ' + totalPages, 'F2', 7.5, [0.35, 0.42, 0.51]);
+        });
+
+        var objects = [];
+        function addObj(body) { objects.push(body); return objects.length; }
+
+        var catalogId = addObj('');
+        var pagesId = addObj('');
+        var fontRegularId = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+        var fontBoldId = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+
+        var pageIds = [];
+        pagesOps.forEach(function (pOps) {
+          var stream = pOps.join('\n');
+          var contentId = addObj('<< /Length ' + stream.length + ' >>\nstream\n' + stream + '\nendstream');
+          var pId = addObj(
+            '<< /Type /Page /Parent ' + pagesId + ' 0 R /MediaBox [0 0 595.28 841.89] ' +
+            '/Resources << /Font << /F1 ' + fontRegularId + ' 0 R /F2 ' + fontBoldId + ' 0 R >> >> ' +
+            '/Contents ' + contentId + ' 0 R >>'
+          );
+          pageIds.push(pId);
+        });
+
+        objects[pagesId - 1] = '<< /Type /Pages /Kids [' + pageIds.map(function (id) { return id + ' 0 R'; }).join(' ') + '] /Count ' + pageIds.length + ' >>';
+        objects[catalogId - 1] = '<< /Type /Catalog /Pages ' + pagesId + ' 0 R >>';
+
+        var pdf = '%PDF-1.4\n';
+        var offsets = [0];
+        for (var i = 0; i < objects.length; i++) {
+          offsets.push(pdf.length);
+          pdf += (i + 1) + ' 0 obj\n' + objects[i] + '\nendobj\n';
+        }
+        var xrefPos = pdf.length;
+        pdf += 'xref\n0 ' + (objects.length + 1) + '\n';
+        pdf += '0000000000 65535 f \n';
+        for (var j = 1; j < offsets.length; j++) {
+          pdf += String(offsets[j]).padStart(10, '0') + ' 00000 n \n';
+        }
+        pdf += 'trailer\n<< /Size ' + (objects.length + 1) + ' /Root ' + catalogId + ' 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF';
+
+        var bytes = new Uint8Array(pdf.length);
+        for (var k = 0; k < pdf.length; k++) bytes[k] = pdf.charCodeAt(k) & 0xFF;
+        var blob = new Blob([bytes], { type: 'application/pdf' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = spec.filename || 'relatorio-grupo-aguas-claras.pdf';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function downloadGroupReportPdf() {
+        var range = getReportDateRange();
+        var txBefore = state.db.transactions.filter(function (t) { return t.date < range.start; });
+        var txInPeriod = state.db.transactions.filter(function (t) { return t.date >= range.start && t.date <= range.end; });
+        var txUpToEnd = state.db.transactions.filter(function (t) { return t.date <= range.end; });
+
+        var prevBal = calculateBalances(txBefore);
+        var finalBal = calculateBalances(txUpToEnd);
+
+        var inflowsTotal = 0, inflowsSeventh = 0, inflowsMaterials = 0, inflowsYield = 0, outflowsTotal = 0;
+        var outByCat = {};
+        txInPeriod.forEach(function (tx) {
+          var val = Number(tx.amount) || 0;
+          if (tx.type === 'Entrada') {
+            inflowsTotal += val;
+            if (tx.category === '7ª Tradição') inflowsSeventh += val;
+            else if (tx.category === 'Venda de Literatura / Materiais') inflowsMaterials += val;
+            else if (tx.category === 'Rendimentos da Conta / Reserva') inflowsYield += val;
+          } else if (tx.type === 'Saída') {
+            outflowsTotal += val;
+            outByCat[tx.category] = (outByCat[tx.category] || 0) + val;
+          }
+        });
+
+        var meetingsInPeriod = state.db.meetings
+          .filter(function (m) { return m.date >= range.start && m.date <= range.end; })
+          .sort(function (a, b) { return a.date.localeCompare(b.date) || a.number - b.number; });
+
+        var sumAtt = 0, sumMembers = 0, sumVisitors = 0, sumIngressos = 0, sumSeventh = 0;
+        var pdfChipTotals = {};
+        var pdfTotalChips = 0;
+        CHIP_TYPES.forEach(function (ct) { pdfChipTotals[ct.key] = 0; });
+
+        meetingsInPeriod.forEach(function (m) {
+          var b = getMeetingAttendanceBreakdown(m);
+          sumAtt += b.totalAttendance;
+          sumMembers += b.members;
+          sumVisitors += b.visitors;
+          sumIngressos += b.ingressos;
+          sumSeventh += (Number(m.seventhCash) || 0) + (Number(m.seventhPix) || 0);
+          var mc = m.chips || {};
+          CHIP_TYPES.forEach(function (ct) {
+            var q = Number(mc[ct.key]) || 0;
+            pdfChipTotals[ct.key] += q;
+            pdfTotalChips += q;
+          });
+        });
+
+        var mtgLen = meetingsInPeriod.length;
+        var avgSeventhMtg = mtgLen > 0 ? sumSeventh / mtgLen : 0;
+        var avgSeventhMem = sumMembers > 0 ? sumSeventh / sumMembers : 0;
+        var avgAttPdf = mtgLen > 0 ? sumAtt / mtgLen : 0;
+        var avgMemPdf = mtgLen > 0 ? sumMembers / mtgLen : 0;
+        var avgIngPdf = mtgLen > 0 ? sumIngressos / mtgLen : 0;
+        var chipDetailList = CHIP_TYPES.filter(function (ct) { return pdfChipTotals[ct.key] > 0; })
+          .map(function (ct) { return ct.label + ': ' + pdfChipTotals[ct.key]; });
+
+        var financialRows = [
+          ['Saldo Anterior ao Período', formatBRL(prevBal.totalBalance)],
+          ['(+) Entradas — 7ª Tradição (Contribuição)', formatBRL(inflowsSeventh)],
+          ['(+) Entradas — Venda de Literatura / Materiais', formatBRL(inflowsMaterials)],
+          ['(+) Entradas — Rendimentos da Conta / Reserva', formatBRL(inflowsYield)],
+          ['(-) Total de Saídas no Período', formatBRL(outflowsTotal)],
+          ['Saldo Final Consolidado (Caixa + Pix)', formatBRL(finalBal.totalBalance)]
+        ];
+
+        Object.keys(outByCat).forEach(function (cat) {
+          financialRows.splice(financialRows.length - 1, 0, ['   • Detalhe Saída: ' + cat, formatBRL(outByCat[cat])]);
+        });
+
+        var meetingRows = meetingsInPeriod.map(function (m) {
+          var b = getMeetingAttendanceBreakdown(m);
+          var s = (Number(m.seventhCash) || 0) + (Number(m.seventhPix) || 0);
+          var mat = (Number(m.matCash) || 0) + (Number(m.matPix) || 0);
+          return [
+            '#' + m.number,
+            formatDateBR(m.date),
+            formatMeetingTypeLabel(m),
+            String(b.totalAttendance),
+            String(b.members),
+            String(b.visitors) + ' (' + b.ingressos + ' ing.)',
+            formatBRL(s),
+            formatBRL(mat)
+          ];
+        });
+
+        var sections = [
+          {
+            heading: '1. Resumo Financeiro do Período',
+            columns: [
+              { label: 'Discriminação Contábil', width: 370 },
+              { label: 'Valor (R$)', width: 130, bold: true }
+            ],
+            rows: financialRows
+          },
+          {
+            heading: '2. Indicadores de 7ª Tradição, Frequência, Ingressos e Fichas',
+            paragraphs: [
+              '• Reuniões realizadas: ' + mtgLen + '  |  Presenças totais: ' + sumAtt + ' (média ' + formatDec1(avgAttPdf) + '/reunião)  |  Membros efetivos: ' + sumMembers + ' (média ' + formatDec1(avgMemPdf) + '/reunião).',
+              '• Visitantes: ' + sumVisitors + '  |  Ingressos (1ª vez): ' + sumIngressos + ' (média ' + formatDec1(avgIngPdf) + '/reunião).',
+              '• Trocas de Ficha no período: ' + pdfTotalChips + (chipDetailList.length > 0 ? ' (' + chipDetailList.join(' | ') + ')' : ' (nenhuma registrada)') + '.',
+              '• Média de 7ª Tradição (Contribuição) por Reunião: ' + formatBRL(avgSeventhMtg) + '  |  Média de 7ª por Membro Efetivo: ' + formatBRL(avgSeventhMem) + '.'
+            ]
+          }
+        ];
+
+        if (meetingRows.length > 0) {
+          sections.push({
+            heading: '3. Reuniões Registradas no Período',
+            columns: [
+              { label: 'Ata', width: 42 },
+              { label: 'Data', width: 66 },
+              { label: 'Tipo / Caráter', width: 112 },
+              { label: 'Pres.', width: 40 },
+              { label: 'Memb.', width: 44 },
+              { label: 'Visit. / Ing.', width: 72 },
+              { label: '7ª Contrib.', width: 68, bold: true },
+              { label: 'Materiais', width: 64 }
+            ],
+            rows: meetingRows
+          });
+        }
+
+        buildStandardPdfDocument({
+          title: 'Relatório Consolidado do Grupo',
+          subtitle: 'Período de Referência: ' + range.label,
+          docCode: 'GAC-REL-' + getTodayISO().replace(/-/g, ''),
+          filename: 'Relatorio-Grupo-Aguas-Claras-' + range.label.replace(/[\s\/]+/g, '-') + '.pdf',
+          kpis: [
+            { label: 'Saldo Final', value: formatBRL(finalBal.totalBalance) },
+            { label: 'Resultado Líquido', value: formatBRL(inflowsTotal - outflowsTotal) },
+            { label: '7ª Contribuição', value: formatBRL(sumSeventh) },
+            { label: '7ª / Membro Efetivo', value: formatBRL(avgSeventhMem) }
+          ],
+          sections: sections
+        });
+        showToast('PDF do Relatório do Grupo baixado com sucesso!', 'success');
+      }
+
+      function downloadSingleRsgPdf(rsgId) {
+        var rep = state.db.rsgReports.find(function (r) { return r.id === rsgId; });
+        if (!rep) return;
+        var paragraphs = [rep.summary];
+        if (rep.repasseNote) paragraphs.push('Nota de Repasse / Encaminhamento Financeiro: ' + rep.repasseNote);
+
+        buildStandardPdfDocument({
+          title: 'Relatório do Representante de Serviços Gerais (RSG)',
+          subtitle: rep.instance + ' • Data: ' + formatDateBR(rep.date),
+          docCode: rep.id,
+          filename: 'Relatorio-RSG-Aguas-Claras-' + rep.date + '.pdf',
+          kpis: [
+            { label: 'Data do Informe', value: formatDateBR(rep.date) },
+            { label: 'Instância', value: rep.instance.split('—')[0].trim() },
+            { label: 'Encargo Relator', value: 'RSG • Águas Claras' }
+          ],
+          sections: [{ heading: rep.title, paragraphs: paragraphs }]
+        });
+        showToast('PDF do Relatório do RSG baixado!', 'success');
+      }
+
+      function downloadAllRsgPdf() {
+        var sorted = state.db.rsgReports.slice().sort(function (a, b) { return b.date.localeCompare(a.date); });
+        if (sorted.length === 0) { showToast('Não há relatórios do RSG publicados.', 'error'); return; }
+        var sections = sorted.map(function (rep) {
+          var paras = ['Data: ' + formatDateBR(rep.date) + '  |  Instância: ' + rep.instance, rep.summary];
+          if (rep.repasseNote) paras.push('Nota de Repasse: ' + rep.repasseNote);
+          return { heading: rep.title, paragraphs: paras };
+        });
+
+        buildStandardPdfDocument({
+          title: 'Compilado de Relatórios do RSG',
+          subtitle: 'Grupo Águas Claras — Narcóticos Anônimos (CSA PC)',
+          docCode: 'GAC-RSG-' + getTodayISO().replace(/-/g, ''),
+          filename: 'Relatorios-RSG-Grupo-Aguas-Claras-' + getTodayISO() + '.pdf',
+          kpis: [
+            { label: 'Total de Relatórios', value: String(sorted.length) },
+            { label: 'Última Atualização', value: formatDateBR(sorted[0].date) },
+            { label: 'Encargo', value: 'RSG • Águas Claras' }
+          ],
+          sections: sections
+        });
+        showToast('Compilado em PDF dos Relatórios do RSG baixado!', 'success');
+      }
+
+      // =====================================================================
+      // EVENTOS GLOBAIS E FORMULÁRIOS
+      // =====================================================================
+      document.addEventListener('click', function (e) {
+        var target = e.target.closest('[data-action]');
+        if (!target) return;
+        var action = target.getAttribute('data-action');
+
+        if (action === 'open-login-modal') {
+          openLoginModal('tesoureiro');
+        } else if (action === 'close-login-modal') {
+          closeLoginModal();
+        } else if (action === 'prefill-role-login') {
+          byId('loginEmail').value = getShortUsernameForRole(target.getAttribute('data-role'));
+          byId('loginPassword').focus();
+        } else if (action === 'trigger-password-recovery') {
+          var rawUser = (byId('loginEmail').value || '').trim();
+          if (!rawUser) { showToast('Informe o usuário do encargo antes de solicitar a redefinição.', 'error'); return; }
+          var emailVal = resolveLoginEmail(rawUser);
+          if (supabaseClient) {
+            supabaseClient.auth.resetPasswordForEmail(emailVal, {
+              redirectTo: window.location.href.split('#')[0]
+            }).then(function (res) {
+              if (res && res.error) showToast('Erro ao enviar link: ' + res.error.message, 'error');
+              else {
+                closeLoginModal();
+                showToast('Link de redefinição enviado para ' + SUPABASE_CONFIG.institutionalEmail + ' (' + rawUser + ').', 'success');
+              }
+            });
+          }
+        } else if (action === 'open-change-pass-modal') {
+          openPasswordResetModal(state.currentRole);
+        } else if (action === 'close-pass-modal') {
+          closePasswordResetModal();
+        } else if (action === 'logout-server') {
+          if (supabaseClient) supabaseClient.auth.signOut();
+          setRole('consulta');
+          showToast('Sessão encerrada. Retornando ao modo Consulta.');
+        } else if (action === 'toggle-setup-guide') {
+          var guide = byId('setupGuideBox');
+          setVisible(guide, guide.classList.contains('hidden'));
+        } else if (action === 'switch-tab') {
+          switchTab(target.getAttribute('data-tab'));
+        } else if (action === 'set-report-mode') {
+          setReportMode(target.getAttribute('data-mode'));
+        } else if (action === 'reset-filters') {
+          byId('filterSearch').value = '';
+          byId('filterMonth').value = 'all';
+          byId('filterType').value = 'all';
+          byId('filterMethod').value = 'all';
+          byId('filterCategory').value = 'all';
+          renderTransactions();
+        } else if (action === 'export-csv') {
+          exportFilteredCSV();
+        } else if (action === 'download-group-pdf') {
+          downloadGroupReportPdf();
+        } else if (action === 'download-rsg-pdf') {
+          downloadSingleRsgPdf(target.getAttribute('data-id'));
+        } else if (action === 'download-all-rsg-pdf') {
+          downloadAllRsgPdf();
+        } else if (action === 'print-report') {
+          window.print();
+        } else if (action === 'edit-tx') {
+          openEditTxModal(target.getAttribute('data-id'));
+        } else if (action === 'close-edit-modal') {
+          closeEditTxModal();
+        } else if (action === 'delete-tx') {
+          if (!ROLE_CONFIG[state.currentRole].canManageTreasury) return;
+          if (!confirm('Excluir este lançamento do Livro-Caixa?')) return;
+          var txId = target.getAttribute('data-id');
+          state.db.transactions = state.db.transactions.filter(function (t) { return t.id !== txId; });
+          saveDatabase();
+          renderAll();
+          showToast('Lançamento excluído.');
+        } else if (action === 'delete-meeting') {
+          if (!ROLE_CONFIG[state.currentRole].canRecordMeeting) return;
+          if (!confirm('Excluir esta ata de reunião?')) return;
+          var mtgId = target.getAttribute('data-id');
+          state.db.meetings = state.db.meetings.filter(function (m) { return m.id !== mtgId; });
+          saveDatabase();
+          renderAll();
+          showToast('Ata excluída.');
+        } else if (action === 'delete-rsg') {
+          if (!ROLE_CONFIG[state.currentRole].canPostRsg) return;
+          if (!confirm('Excluir este relatório do RSG?')) return;
+          var rsgId = target.getAttribute('data-id');
+          state.db.rsgReports = state.db.rsgReports.filter(function (r) { return r.id !== rsgId; });
+          saveDatabase();
+          renderAll();
+          showToast('Relatório do RSG excluído.');
+        }
+      });
+
+      function bindInputsAndForms() {
+        ['filterSearch', 'filterMonth', 'filterType', 'filterMethod', 'filterCategory'].forEach(function (id) {
+          var el = byId(id);
+          if (el) el.addEventListener(id === 'filterSearch' ? 'input' : 'change', renderTransactions);
+        });
+
+        byId('reportMonthSelect').addEventListener('change', renderReport);
+        byId('reportStartDate').addEventListener('change', renderReport);
+        byId('reportEndDate').addEventListener('change', renderReport);
+        byId('reportYearSelect').addEventListener('change', renderReport);
+        byId('meetingType').addEventListener('change', updateMeetingCaraterState);
+        byId('meetingAttendance').addEventListener('input', updateCalculatedMembersPreview);
+        byId('meetingVisitors').addEventListener('input', updateCalculatedMembersPreview);
+        byId('txTypeSelect').addEventListener('change', updateTreasuryFormVisibility);
+        byId('modalTxType').addEventListener('change', updateEditModalVisibility);
+
+        // Login
+        byId('formServerLogin').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var rawUser = (byId('loginEmail').value || '').trim();
+          var password = byId('loginPassword').value || '';
+          var email = resolveLoginEmail(rawUser);
+
+          if (!supabaseClient) {
+            showToast('Cliente Supabase não carregado.', 'error');
+            return;
+          }
+
+          supabaseClient.auth.signInWithPassword({ email: email, password: password })
+            .then(function (res) {
+              if (res && res.error) {
+                showToast('Usuário ou senha inválidos.', 'error');
+                return;
+              }
+              var user = res.data.user;
+              var roleKey = resolveRoleFromEmailOrMeta(user.email, user.user_metadata);
+              closeLoginModal();
+              setRole(roleKey, getShortUsernameForRole(roleKey) || rawUser);
+              showToast('Acesso liberado: ' + ROLE_CONFIG[roleKey].label, 'success');
+            });
+        });
+
+        // Atualizar Senha
+        byId('formUpdatePassword').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var p1 = byId('newEncargoPassword').value || '';
+          var p2 = byId('confirmEncargoPassword').value || '';
+          if (p1.length < 6) { showToast('A senha deve ter pelo menos 6 caracteres.', 'error'); return; }
+          if (p1 !== p2) { showToast('As senhas digitadas não coincidem.', 'error'); return; }
+
+          if (supabaseClient) {
+            supabaseClient.auth.updateUser({ password: p1 }).then(function (res) {
+              if (res && res.error) showToast('Erro ao atualizar senha: ' + res.error.message, 'error');
+              else {
+                closePasswordResetModal();
+                showToast('Senha atualizada com sucesso no Supabase!', 'success');
+              }
+            });
+          }
+        });
+
+        // Nova Reunião (com suporte a Espécie -> Pix pelo Secretário)
+        byId('formNewMeeting').addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!ROLE_CONFIG[state.currentRole].canRecordMeeting) return;
+
+          var totalAtt = Number(byId('meetingAttendance').value) || 0;
+          var visitorsVal = Number(byId('meetingVisitors').value) || 0;
+          var ingressosVal = Number(byId('meetingIngressos').value) || 0;
+
+          if (visitorsVal > totalAtt) {
+            showToast('O número de visitantes não pode ser maior que o total de presenças.', 'error');
+            return;
+          }
+          if (ingressosVal > visitorsVal) {
+            showToast('O número de ingressos não pode ser maior que o total de visitantes.', 'error');
+            return;
+          }
+
+          var mtg = {
+            id: 'mtg-' + Date.now(),
+            number: Number(byId('meetingNumber').value),
+            date: byId('meetingDate').value,
+            type: byId('meetingType').value,
+            carater: byId('meetingType').value === 'Serviço' ? '' : byId('meetingCarater').value,
+            totalAttendance: totalAtt,
+            visitors: visitorsVal,
+            ingressos: ingressosVal,
+            seventhCash: Number(byId('meetingSeventhCash').value) || 0,
+            seventhCashToPix: Boolean(byId('meetingSeventhCashToPix').checked),
+            seventhPix: Number(byId('meetingSeventhPix').value) || 0,
+            matCash: Number(byId('meetingMatCash').value) || 0,
+            matCashToPix: Boolean(byId('meetingMatCashToPix').checked),
+            matPix: Number(byId('meetingMatPix').value) || 0,
+            chips: (function () {
+              var obj = {};
+              CHIP_TYPES.forEach(function (ct) {
+                obj[ct.key] = Number(byId(ct.inputId).value) || 0;
+              });
+              return obj;
+            })(),
+            notes: (byId('meetingNotes').value || '').trim()
+          };
+
+          state.db.meetings.unshift(mtg);
+
+          var refLabel = 'Ata #' + mtg.number + ' (' + formatDateBR(mtg.date) + ')';
+          var ts = Date.now();
+
+          if (mtg.seventhCash > 0) {
+            state.db.transactions.unshift({
+              id: 'tx-' + ts + '-1',
+              date: mtg.date,
+              type: 'Entrada',
+              category: '7ª Tradição',
+              method: mtg.seventhCashToPix ? 'Pix / Conta' : 'Dinheiro (Espécie)',
+              convertedFromCash: mtg.seventhCashToPix,
+              description: (mtg.seventhCashToPix ? '7ª Tradição (Espécie → Pix pelo Secretário) — ' : '7ª Tradição — ') + refLabel,
+              amount: mtg.seventhCash
+            });
+          }
+          if (mtg.seventhPix > 0) {
+            state.db.transactions.unshift({
+              id: 'tx-' + ts + '-2',
+              date: mtg.date,
+              type: 'Entrada',
+              category: '7ª Tradição',
+              method: 'Pix / Conta',
+              convertedFromCash: false,
+              description: '7ª Tradição (Pix Direto) — ' + refLabel,
+              amount: mtg.seventhPix
+            });
+          }
+          if (mtg.matCash > 0) {
+            state.db.transactions.unshift({
+              id: 'tx-' + ts + '-3',
+              date: mtg.date,
+              type: 'Entrada',
+              category: 'Venda de Literatura / Materiais',
+              method: mtg.matCashToPix ? 'Pix / Conta' : 'Dinheiro (Espécie)',
+              convertedFromCash: mtg.matCashToPix,
+              description: (mtg.matCashToPix ? 'Venda de Materiais (Espécie → Pix pelo Secretário) — ' : 'Venda de Materiais — ') + refLabel,
+              amount: mtg.matCash
+            });
+          }
+          if (mtg.matPix > 0) {
+            state.db.transactions.unshift({
+              id: 'tx-' + ts + '-4',
+              date: mtg.date,
+              type: 'Entrada',
+              category: 'Venda de Literatura / Materiais',
+              method: 'Pix / Conta',
+              convertedFromCash: false,
+              description: 'Venda de Materiais (Pix Direto) — ' + refLabel,
+              amount: mtg.matPix
+            });
+          }
+
+          saveDatabase();
+          e.target.reset();
+          setDefaultFormValues();
+          updateMeetingCaraterState();
+          updateCalculatedMembersPreview();
+          switchTab('tab-meetings');
+          showToast('Ata #' + mtg.number + ' registrada com sucesso!', 'success');
+        });
+
+        // Novo Lançamento Tesouraria
+        byId('formTreasury').addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!ROLE_CONFIG[state.currentRole].canManageTreasury) return;
+
+          var typeVal = byId('txTypeSelect').value;
+          var isTransfer = typeVal === 'Transferência';
+          var tx = {
+            id: 'tx-' + Date.now(),
+            date: byId('txDate').value,
+            type: typeVal,
+            category: isTransfer ? 'Transferência entre Caixa e Conta' : byId('txCategorySelect').value,
+            method: isTransfer ? 'Espécie → Pix / Conta' : byId('txMethodSelect').value,
+            convertedFromCash: false,
+            description: (byId('txDescription').value || '').trim(),
+            amount: Number(byId('txAmount').value) || 0
+          };
+
+          state.db.transactions.unshift(tx);
+          saveDatabase();
+          e.target.reset();
+          setDefaultFormValues();
+          updateTreasuryFormVisibility();
+          switchTab('tab-database');
+          showToast('Lançamento registrado no Livro-Caixa!', 'success');
+        });
+
+        // Editar Lançamento Tesouraria
+        byId('formEditTxModal').addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!ROLE_CONFIG[state.currentRole].canManageTreasury) return;
+          var id = byId('modalEditTxId').value;
+          var tx = state.db.transactions.find(function (t) { return t.id === id; });
+          if (!tx) return;
+
+          var typeVal = byId('modalTxType').value;
+          var isTransfer = typeVal === 'Transferência';
+          tx.type = typeVal;
+          tx.date = byId('modalTxDate').value;
+          tx.amount = Number(byId('modalTxAmount').value) || 0;
+          tx.category = isTransfer ? 'Transferência entre Caixa e Conta' : byId('modalTxCategory').value;
+          tx.method = isTransfer ? 'Espécie → Pix / Conta' : byId('modalTxMethod').value;
+          tx.convertedFromCash = typeVal === 'Entrada' ? Boolean(byId('modalTxConvertedFromCash').checked) : false;
+          if (tx.convertedFromCash) tx.method = 'Pix / Conta';
+          tx.description = (byId('modalTxDescription').value || '').trim();
+
+          saveDatabase();
+          closeEditTxModal();
+          renderAll();
+          showToast('Lançamento atualizado!', 'success');
+        });
+
+        // Novo Relatório RSG
+        byId('formNewRsg').addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!ROLE_CONFIG[state.currentRole].canPostRsg) return;
+
+          var rep = {
+            id: 'rsg-' + Date.now(),
+            date: byId('rsgDate').value,
+            instance: (byId('rsgInstance').value || '').trim(),
+            title: (byId('rsgTitle').value || '').trim(),
+            summary: (byId('rsgSummary').value || '').trim(),
+            repasseNote: (byId('rsgRepasseNote').value || '').trim()
+          };
+
+          state.db.rsgReports.unshift(rep);
+          saveDatabase();
+          e.target.reset();
+          byId('rsgInstance').value = 'CSA Plano Piloto (CSA PC)';
+          setDefaultFormValues();
+          switchTab('tab-rsg');
+          showToast('Relatório do RSG publicado!', 'success');
+        });
+      }
+
+      function setDefaultFormValues() {
+        var today = getTodayISO();
+        ['meetingDate', 'txDate', 'rsgDate', 'reportEndDate'].forEach(function (id) {
+          var el = byId(id);
+          if (el && !el.value) el.value = today;
+        });
+        var repStart = byId('reportStartDate');
+        if (repStart && !repStart.value) repStart.value = today.slice(0, 7) + '-01';
+        var maxNum = state.db.meetings.reduce(function (m, item) { return Math.max(m, Number(item.number) || 0); }, 0);
+        byId('meetingNumber').value = maxNum + 1;
+      }
+
+      function boot() {
+        state.db = loadDatabase();
+        populateCategorySelect(byId('txCategorySelect'), 'Entrada');
+        updateTreasuryFormVisibility();
+        updateMeetingCaraterState();
+        updateCalculatedMembersPreview();
+        setDefaultFormValues();
+        bindInputsAndForms();
+        setRole('consulta');
+        initSupabase();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+      } else {
+        boot();
+      }
+    })();
+  </script>
+</body>
+</html>
