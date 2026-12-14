@@ -448,6 +448,9 @@
       z-index: 60;
     }
     .modal-backdrop.open { display: flex; }
+        .modal-box.wide {
+      max-width: 760px;
+    }
     .modal-box {
       background: var(--surface);
       border-radius: var(--radius-lg);
@@ -1310,6 +1313,157 @@
     </div>
   </div>
 
+  <!-- Modal de Edição de Ata de Reunião -->
+  <div id="editMeetingModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editMeetingModalTitle">
+    <div class="modal-box wide">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <div>
+          <h4 id="editMeetingModalTitle" style="margin: 0; font-size: 1rem;">Editar Ata de Reunião</h4>
+          <p style="margin: 2px 0 0; font-size: 0.75rem; color: var(--text-muted);">Ao salvar, os lançamentos automáticos anteriores dessa ata no Livro-Caixa são substituídos pelos novos valores.</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="close-edit-meeting-modal">Fechar</button>
+      </div>
+
+      <form id="formEditMeetingModal">
+        <input type="hidden" id="editMtgId" value="" />
+        <div class="sub-box">
+          <p class="sub-box-title">1. Dados da Reunião &amp; Frequência</p>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="editMtgNumber">Número da Reunião *</label>
+              <input id="editMtgNumber" type="number" min="1" step="1" required class="mono" />
+            </div>
+            <div class="form-group">
+              <label for="editMtgDate">Data da Reunião *</label>
+              <input id="editMtgDate" type="date" required />
+            </div>
+            <div class="form-group">
+              <label for="editMtgType">Tipo da Reunião *</label>
+              <select id="editMtgType" required>
+                <option value="Partilha">Partilha</option>
+                <option value="Temática">Temática</option>
+                <option value="Serviço">Serviço</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="editMtgCarater">Caráter da Reunião *</label>
+              <select id="editMtgCarater" required>
+                <option value="Aberta">Aberta</option>
+                <option value="Fechada">Fechada</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="editMtgAttendance">Total de Presenças *</label>
+              <input id="editMtgAttendance" type="number" min="0" step="1" required class="mono" />
+            </div>
+            <div class="form-group">
+              <label for="editMtgVisitors">Visitantes *</label>
+              <input id="editMtgVisitors" type="number" min="0" step="1" required class="mono" />
+            </div>
+            <div class="form-group">
+              <label for="editMtgIngressos">Ingressos (1ª vez em NA)</label>
+              <input id="editMtgIngressos" type="number" min="0" step="1" required class="mono" />
+            </div>
+            <div class="form-group">
+              <label>Membros Efetivos (calculado)</label>
+              <input id="editMtgMembersCalc" type="text" readonly class="mono" style="background:#f1f5f9; color:var(--navy-800); font-weight:700;" />
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-box">
+          <p class="sub-box-title">2. Trocas de Ficha</p>
+          <div class="chip-grid">
+            <div class="chip-field">
+              <label class="chip-label-row" for="editChipBranca"><span class="chip-dot" style="background:#ffffff;"></span> Branca</label>
+              <input id="editChipBranca" type="number" min="0" step="1" value="0" class="mono" />
+            </div>
+            <div class="chip-field">
+              <label class="chip-label-row" for="editChip30d"><span class="chip-dot" style="background:#f97316;"></span> 30 dias</label>
+              <input id="editChip30d" type="number" min="0" step="1" value="0" class="mono" />
+            </div>
+            <div class="chip-field">
+              <label class="chip-label-row" for="editChip60d"><span class="chip-dot" style="background:#16a34a;"></span> 60 dias</label>
+              <input id="editChip60d" type="number" min="0" step="1" value="0" class="mono" />
+            </div>
+            <div class="chip-field">
+              <label class="chip-label-row" for="editChip90d"><span class="chip-dot" style="background:#dc2626;"></span> 90 dias</label>
+              <input id="editChip90d" type="number" min="0" step="1" value="0" class="mono" />
+            </div>
+            <div class="chip-field">
+              <label class="chip-label-row" for="editChip6m"><span class="chip-dot" style="background:#2563eb;"></span> 6 meses</label>
+              <input id="editChip6m" type="number" min="0" step="1" value="0" class="mono" />
+            </div>
+            <div class="chip-field">
+              <label class="chip-label-row" for="editChip9m"><span class="chip-dot" style="background:#eab308;"></span> 9 meses</label>
+              <input id="editChip9m" type="number" min="0" step="1" value="0" class="mono" />
+            </div>
+            <div class="chip-field">
+              <label class="chip-label-row" for="editChip1a"><span class="chip-dot" style="background:#d9f99d;"></span> 1 Ano</label>
+              <input id="editChip1a" type="number" min="0" step="1" value="0" class="mono" />
+            </div>
+            <div class="chip-field">
+              <label class="chip-label-row" for="editChip18m"><span class="chip-dot" style="background:#94a3b8;"></span> 18 meses</label>
+              <input id="editChip18m" type="number" min="0" step="1" value="0" class="mono" />
+            </div>
+            <div class="chip-field">
+              <label class="chip-label-row" for="editChipMulti"><span class="chip-dot" style="background:#0f172a;"></span> Múlt. anos</label>
+              <input id="editChipMulti" type="number" min="0" step="1" value="0" class="mono" />
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-box">
+          <p class="sub-box-title">3. 7ª Tradição &amp; Venda de Materiais</p>
+          <div class="form-grid" style="margin-bottom: 10px;">
+            <div class="form-group">
+              <label for="editMtgSeventhCash">7ª Tradição — Espécie (R$)</label>
+              <input id="editMtgSeventhCash" type="number" min="0" step="0.01" value="0" class="mono" />
+            </div>
+            <div class="form-group">
+              <label for="editMtgSeventhPix">7ª Tradição — Pix Direto (R$)</label>
+              <input id="editMtgSeventhPix" type="number" min="0" step="0.01" value="0" class="mono" />
+            </div>
+            <div class="form-group">
+              <label for="editMtgMatCash">Venda Materiais — Espécie (R$)</label>
+              <input id="editMtgMatCash" type="number" min="0" step="0.01" value="0" class="mono" />
+            </div>
+            <div class="form-group">
+              <label for="editMtgMatPix">Venda Materiais — Pix (R$)</label>
+              <input id="editMtgMatPix" type="number" min="0" step="0.01" value="0" class="mono" />
+            </div>
+          </div>
+          <div class="form-grid">
+            <label class="check-card" for="editMtgSeventhCashToPix">
+              <input id="editMtgSeventhCashToPix" type="checkbox" />
+              <div class="check-card-text">
+                <strong>7ª em espécie convertida para Pix</strong>
+                <span>Entra em Pix / Conta (Espécie → Pix)</span>
+              </div>
+            </label>
+            <label class="check-card" for="editMtgMatCashToPix">
+              <input id="editMtgMatCashToPix" type="checkbox" />
+              <div class="check-card-text">
+                <strong>Materiais em espécie convertidos para Pix</strong>
+                <span>Entra em Pix / Conta (Espécie → Pix)</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group span-full" style="margin-bottom: 14px;">
+          <label for="editMtgNotes">Observações</label>
+          <textarea id="editMtgNotes"></textarea>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn btn-secondary" data-action="close-edit-meeting-modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Alterações da Ata</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal de Edição de Lançamento (Exclusivo Tesoureiro) -->
   <div id="editTxModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editTxModalTitle">
     <div class="modal-box">
@@ -1806,6 +1960,133 @@
         if (!isTransfer) populateCategorySelect(byId('modalTxCategory'), typeVal);
       }
 
+      function syncTransactionsForMeeting(mtg) {
+        if (!mtg || !mtg.id) return;
+        // Remove lançamentos gerados anteriormente por esta ata para evitar duplicação ou sobras ao editar/apagar
+        state.db.transactions = state.db.transactions.filter(function (t) {
+          return t.meetingId !== mtg.id;
+        });
+
+        var refLabel = 'Ata #' + mtg.number + ' (' + formatDateBR(mtg.date) + ')';
+        var ts = Date.now();
+        var newTxs = [];
+
+        if ((Number(mtg.seventhCash) || 0) > 0) {
+          newTxs.push({
+            id: 'tx-' + ts + '-1',
+            meetingId: mtg.id,
+            date: mtg.date,
+            type: 'Entrada',
+            category: '7ª Tradição',
+            method: mtg.seventhCashToPix ? 'Pix / Conta' : 'Dinheiro (Espécie)',
+            convertedFromCash: Boolean(mtg.seventhCashToPix),
+            description: (mtg.seventhCashToPix ? '7ª Tradição (Espécie → Pix pelo Secretário) — ' : '7ª Tradição — ') + refLabel,
+            amount: Number(mtg.seventhCash)
+          });
+        }
+        if ((Number(mtg.seventhPix) || 0) > 0) {
+          newTxs.push({
+            id: 'tx-' + ts + '-2',
+            meetingId: mtg.id,
+            date: mtg.date,
+            type: 'Entrada',
+            category: '7ª Tradição',
+            method: 'Pix / Conta',
+            convertedFromCash: false,
+            description: '7ª Tradição (Pix Direto) — ' + refLabel,
+            amount: Number(mtg.seventhPix)
+          });
+        }
+        if ((Number(mtg.matCash) || 0) > 0) {
+          newTxs.push({
+            id: 'tx-' + ts + '-3',
+            meetingId: mtg.id,
+            date: mtg.date,
+            type: 'Entrada',
+            category: 'Venda de Literatura / Materiais',
+            method: mtg.matCashToPix ? 'Pix / Conta' : 'Dinheiro (Espécie)',
+            convertedFromCash: Boolean(mtg.matCashToPix),
+            description: (mtg.matCashToPix ? 'Venda de Materiais (Espécie → Pix pelo Secretário) — ' : 'Venda de Materiais — ') + refLabel,
+            amount: Number(mtg.matCash)
+          });
+        }
+        if ((Number(mtg.matPix) || 0) > 0) {
+          newTxs.push({
+            id: 'tx-' + ts + '-4',
+            meetingId: mtg.id,
+            date: mtg.date,
+            type: 'Entrada',
+            category: 'Venda de Literatura / Materiais',
+            method: 'Pix / Conta',
+            convertedFromCash: false,
+            description: 'Venda de Materiais (Pix Direto) — ' + refLabel,
+            amount: Number(mtg.matPix)
+          });
+        }
+
+        if (newTxs.length > 0) {
+          state.db.transactions = newTxs.concat(state.db.transactions);
+        }
+      }
+
+      var EDIT_CHIP_MAP = [
+        { key: 'branca', id: 'editChipBranca' },
+        { key: 'd30', id: 'editChip30d' },
+        { key: 'd60', id: 'editChip60d' },
+        { key: 'd90', id: 'editChip90d' },
+        { key: 'm6', id: 'editChip6m' },
+        { key: 'm9', id: 'editChip9m' },
+        { key: 'y1', id: 'editChip1a' },
+        { key: 'm18', id: 'editChip18m' },
+        { key: 'multi', id: 'editChipMulti' }
+      ];
+
+      function updateEditMeetingMembersCalc() {
+        var att = Number(byId('editMtgAttendance').value) || 0;
+        var vis = Number(byId('editMtgVisitors').value) || 0;
+        byId('editMtgMembersCalc').value = String(Math.max(0, att - vis));
+      }
+
+      function updateEditMeetingCaraterState() {
+        var isServ = byId('editMtgType').value === 'Serviço';
+        byId('editMtgCarater').disabled = isServ;
+      }
+
+      function openEditMeetingModal(mtgId) {
+        var mtg = state.db.meetings.find(function (m) { return m.id === mtgId; });
+        if (!mtg) return;
+        var b = getMeetingAttendanceBreakdown(mtg);
+        byId('editMtgId').value = mtg.id;
+        byId('editMtgNumber').value = mtg.number;
+        byId('editMtgDate').value = mtg.date;
+        byId('editMtgType').value = mtg.type || 'Partilha';
+        byId('editMtgCarater').value = mtg.carater || 'Aberta';
+        updateEditMeetingCaraterState();
+        byId('editMtgAttendance').value = b.totalAttendance;
+        byId('editMtgVisitors').value = b.visitors;
+        byId('editMtgIngressos').value = b.ingressos;
+        updateEditMeetingMembersCalc();
+
+        var mc = mtg.chips || {};
+        EDIT_CHIP_MAP.forEach(function (item) {
+          byId(item.id).value = Number(mc[item.key]) || 0;
+        });
+
+        byId('editMtgSeventhCash').value = Number(mtg.seventhCash) || 0;
+        byId('editMtgSeventhCashToPix').checked = Boolean(mtg.seventhCashToPix);
+        byId('editMtgSeventhPix').value = Number(mtg.seventhPix) || 0;
+        byId('editMtgMatCash').value = Number(mtg.matCash) || 0;
+        byId('editMtgMatCashToPix').checked = Boolean(mtg.matCashToPix);
+        byId('editMtgMatPix').value = Number(mtg.matPix) || 0;
+        byId('editMtgNotes').value = mtg.notes || '';
+
+        byId('editMeetingModal').classList.add('open');
+      }
+
+      function closeEditMeetingModal() {
+        byId('editMeetingModal').classList.remove('open');
+      }
+
       function openEditTxModal(txId) {
         var tx = state.db.transactions.find(function (t) { return t.id === txId; });
         if (!tx) return;
@@ -2070,7 +2351,10 @@
             '<td class="mono">' + formatBRL(mat) + matBadge + '</td>' +
             '<td>' + escapeHtml(m.notes || '-') + '</td>' +
             '<td class="' + (canDel ? '' : 'hidden') + '">' +
-              '<button type="button" class="btn btn-danger btn-sm" data-action="delete-meeting" data-id="' + escapeHtml(m.id) + '">Excluir</button>' +
+              '<div style="display:flex; gap:5px;">' +
+                '<button type="button" class="btn btn-secondary btn-sm" data-action="edit-meeting" data-id="' + escapeHtml(m.id) + '">Editar</button>' +
+                '<button type="button" class="btn btn-danger btn-sm" data-action="delete-meeting" data-id="' + escapeHtml(m.id) + '">Excluir</button>' +
+              '</div>' +
             '</td>' +
           '</tr>';
         }).join('');
@@ -2766,14 +3050,28 @@
           saveDatabase();
           renderAll();
           showToast('Lançamento excluído.');
+        } else if (action === 'edit-meeting') {
+          if (!ROLE_CONFIG[state.currentRole].canRecordMeeting) return;
+          openEditMeetingModal(target.getAttribute('data-id'));
+        } else if (action === 'close-edit-meeting-modal') {
+          closeEditMeetingModal();
         } else if (action === 'delete-meeting') {
           if (!ROLE_CONFIG[state.currentRole].canRecordMeeting) return;
-          if (!confirm('Excluir esta ata de reunião?')) return;
+          if (!confirm('Excluir esta ata e os lançamentos financeiros gerados por ela no Livro-Caixa?')) return;
           var mtgId = target.getAttribute('data-id');
+          var targetMtg = state.db.meetings.find(function (m) { return m.id === mtgId; });
           state.db.meetings = state.db.meetings.filter(function (m) { return m.id !== mtgId; });
+          state.db.transactions = state.db.transactions.filter(function (t) {
+            if (t.meetingId === mtgId) return false;
+            if (!t.meetingId && targetMtg) {
+              var legacyRef = 'Ata #' + targetMtg.number + ' (' + formatDateBR(targetMtg.date) + ')';
+              if (t.date === targetMtg.date && String(t.description || '').indexOf(legacyRef) !== -1) return false;
+            }
+            return true;
+          });
           saveDatabase();
           renderAll();
-          showToast('Ata excluída.');
+          showToast('Ata e lançamentos vinculados removidos do Livro-Caixa.', 'success');
         } else if (action === 'delete-rsg') {
           if (!ROLE_CONFIG[state.currentRole].canPostRsg) return;
           if (!confirm('Excluir este relatório do RSG?')) return;
@@ -2890,58 +3188,7 @@
           };
 
           state.db.meetings.unshift(mtg);
-
-          var refLabel = 'Ata #' + mtg.number + ' (' + formatDateBR(mtg.date) + ')';
-          var ts = Date.now();
-
-          if (mtg.seventhCash > 0) {
-            state.db.transactions.unshift({
-              id: 'tx-' + ts + '-1',
-              date: mtg.date,
-              type: 'Entrada',
-              category: '7ª Tradição',
-              method: mtg.seventhCashToPix ? 'Pix / Conta' : 'Dinheiro (Espécie)',
-              convertedFromCash: mtg.seventhCashToPix,
-              description: (mtg.seventhCashToPix ? '7ª Tradição (Espécie → Pix pelo Secretário) — ' : '7ª Tradição — ') + refLabel,
-              amount: mtg.seventhCash
-            });
-          }
-          if (mtg.seventhPix > 0) {
-            state.db.transactions.unshift({
-              id: 'tx-' + ts + '-2',
-              date: mtg.date,
-              type: 'Entrada',
-              category: '7ª Tradição',
-              method: 'Pix / Conta',
-              convertedFromCash: false,
-              description: '7ª Tradição (Pix Direto) — ' + refLabel,
-              amount: mtg.seventhPix
-            });
-          }
-          if (mtg.matCash > 0) {
-            state.db.transactions.unshift({
-              id: 'tx-' + ts + '-3',
-              date: mtg.date,
-              type: 'Entrada',
-              category: 'Venda de Literatura / Materiais',
-              method: mtg.matCashToPix ? 'Pix / Conta' : 'Dinheiro (Espécie)',
-              convertedFromCash: mtg.matCashToPix,
-              description: (mtg.matCashToPix ? 'Venda de Materiais (Espécie → Pix pelo Secretário) — ' : 'Venda de Materiais — ') + refLabel,
-              amount: mtg.matCash
-            });
-          }
-          if (mtg.matPix > 0) {
-            state.db.transactions.unshift({
-              id: 'tx-' + ts + '-4',
-              date: mtg.date,
-              type: 'Entrada',
-              category: 'Venda de Literatura / Materiais',
-              method: 'Pix / Conta',
-              convertedFromCash: false,
-              description: 'Venda de Materiais (Pix Direto) — ' + refLabel,
-              amount: mtg.matPix
-            });
-          }
+          syncTransactionsForMeeting(mtg);
 
           saveDatabase();
           e.target.reset();
@@ -3002,6 +3249,62 @@
           closeEditTxModal();
           renderAll();
           showToast('Lançamento atualizado!', 'success');
+        });
+
+        // Listeners do modal de editar ata
+        byId('editMtgType').addEventListener('change', updateEditMeetingCaraterState);
+        byId('editMtgAttendance').addEventListener('input', updateEditMeetingMembersCalc);
+        byId('editMtgVisitors').addEventListener('input', updateEditMeetingMembersCalc);
+
+        byId('formEditMeetingModal').addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!ROLE_CONFIG[state.currentRole].canRecordMeeting) return;
+          var id = byId('editMtgId').value;
+          var idx = state.db.meetings.findIndex(function (m) { return m.id === id; });
+          if (idx === -1) return;
+
+          var totalAtt = Number(byId('editMtgAttendance').value) || 0;
+          var visitorsVal = Number(byId('editMtgVisitors').value) || 0;
+          var ingressosVal = Number(byId('editMtgIngressos').value) || 0;
+
+          if (visitorsVal > totalAtt) {
+            showToast('O número de visitantes não pode ser maior que o total de presenças.', 'error');
+            return;
+          }
+          if (ingressosVal > visitorsVal) {
+            showToast('O número de ingressos não pode ser maior que o total de visitantes.', 'error');
+            return;
+          }
+
+          var chipsObj = {};
+          EDIT_CHIP_MAP.forEach(function (item) {
+            chipsObj[item.key] = Number(byId(item.id).value) || 0;
+          });
+
+          var updatedMtg = Object.assign({}, state.db.meetings[idx], {
+            number: Number(byId('editMtgNumber').value),
+            date: byId('editMtgDate').value,
+            type: byId('editMtgType').value,
+            carater: byId('editMtgType').value === 'Serviço' ? '' : byId('editMtgCarater').value,
+            totalAttendance: totalAtt,
+            visitors: visitorsVal,
+            ingressos: ingressosVal,
+            chips: chipsObj,
+            seventhCash: Number(byId('editMtgSeventhCash').value) || 0,
+            seventhCashToPix: Boolean(byId('editMtgSeventhCashToPix').checked),
+            seventhPix: Number(byId('editMtgSeventhPix').value) || 0,
+            matCash: Number(byId('editMtgMatCash').value) || 0,
+            matCashToPix: Boolean(byId('editMtgMatCashToPix').checked),
+            matPix: Number(byId('editMtgMatPix').value) || 0,
+            notes: (byId('editMtgNotes').value || '').trim()
+          });
+
+          state.db.meetings[idx] = updatedMtg;
+          syncTransactionsForMeeting(updatedMtg);
+          saveDatabase();
+          closeEditMeetingModal();
+          renderAll();
+          showToast('Ata #' + updatedMtg.number + ' e lançamentos do Livro-Caixa atualizados!', 'success');
         });
 
         // Novo Relatório RSG
